@@ -5,6 +5,7 @@ import {
   Radio_Canada_Big,
 } from "next/font/google";
 import "./globals.css";
+import { ToastContainer } from "react-toastify";
 
 const radioCanada = Radio_Canada_Big({
   variable: "--font-radio-canada",
@@ -39,16 +40,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${radioCanada.variable} ${plusJakartaSans.variable} ${firaCode.variable} scroll-smooth`}
     >
-      <head>
-        {/* eslint-disable-next-line @next/next/google-font-display, @next/next/no-page-custom-font */}
-        <link
-          rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block"
-        />
-      </head>
       <body className="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary-container selection:text-light-on-primary-container">
         {children}
+        <ToastContainer />
       </body>
+
     </html>
   );
 }

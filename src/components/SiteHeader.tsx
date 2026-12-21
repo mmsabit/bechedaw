@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
+import { MdClose, MdMenu, MdSearch } from "react-icons/md";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -23,7 +24,7 @@ export default function SiteHeader() {
       id="site-header"
       className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant transition-shadow duration-state-change"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 lg:h-20 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -62,12 +63,10 @@ export default function SiteHeader() {
             action="/#featured"
             className="hidden md:flex items-center flex-1 max-w-md bg-light-background border border-light-outline-variant rounded p-1 focus-within:border-light-primary focus-within:bg-light-surface transition-colors duration-state-change"
           >
-            <span
-              className="material-symbols-outlined text-light-outline text-[20px] pl-2.5 pr-1.5 shrink-0"
+            <MdSearch
+              className="text-light-outline text-[20px] ml-2.5 mr-1.5 shrink-0"
               aria-hidden="true"
-            >
-              search
-            </span>
+            />
             <label htmlFor="nav-search-input" className="sr-only">
               What are you looking for?
             </label>
@@ -109,12 +108,11 @@ export default function SiteHeader() {
               onClick={() => setMenuOpen((open) => !open)}
               className="xl:hidden inline-flex items-center justify-center w-10 h-10 rounded bg-light-surface border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container-low"
             >
-              <span
-                className="material-symbols-outlined text-[22px]"
-                aria-hidden="true"
-              >
-                {menuOpen ? "close" : "menu"}
-              </span>
+              {menuOpen ? (
+                <MdClose className="text-[22px]" aria-hidden="true" />
+              ) : (
+                <MdMenu className="text-[22px]" aria-hidden="true" />
+              )}
             </button>
           </div>
         </div>
@@ -128,12 +126,10 @@ export default function SiteHeader() {
             action="/#featured"
             className="md:hidden flex items-center bg-light-background border border-light-outline-variant rounded p-1"
           >
-            <span
-              className="material-symbols-outlined text-light-outline text-[20px] pl-2 pr-1.5"
+            <MdSearch
+              className="text-light-outline text-[20px] ml-2 mr-1.5 shrink-0"
               aria-hidden="true"
-            >
-              search
-            </span>
+            />
             <input
               type="search"
               placeholder="What are you looking for?"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { MdFavorite, MdFavoriteBorder } from "react-icons/md";
 
 export default function WishlistButton({ itemName }: { itemName: string }) {
   const [saved, setSaved] = useState(false);
@@ -19,15 +20,11 @@ export default function WishlistButton({ itemName }: { itemName: string }) {
         saved ? "text-error" : "text-light-on-surface-variant"
       }`}
     >
-      <span
-        className="material-symbols-outlined text-[18px]"
-        aria-hidden="true"
-        style={{
-          fontVariationSettings: `'FILL' ${saved ? 1 : 0}`,
-        }}
-      >
-        favorite
-      </span>
+      {saved ? (
+        <MdFavorite className="text-[18px]" aria-hidden="true" />
+      ) : (
+        <MdFavoriteBorder className="text-[18px]" aria-hidden="true" />
+      )}
     </button>
   );
 }

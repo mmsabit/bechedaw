@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { FaXTwitter } from "react-icons/fa6";
+import { MdPhotoCamera, MdPublic } from "react-icons/md";
 
 const footerColumns = [
   {
@@ -40,7 +42,7 @@ export default function SiteFooter() {
       id="footer"
       className="bg-light-inverse-surface text-light-inverse-on-surface pt-14 pb-8"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-light-on-surface-variant/30">
           <div className="flex flex-col gap-4">
             <Link
@@ -61,40 +63,26 @@ export default function SiteFooter() {
               pre-owned products across Bangladesh.
             </p>
             <div className="flex items-center gap-3 pt-1">
-              <a href="#x" aria-label="Bechedaw on X" className={socialLinkClassName}>
-                <svg
-                  width="16"
-                  height="16"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
+              <a
+                href="#x"
+                aria-label="Bechedaw on X"
+                className={socialLinkClassName}
+              >
+                <FaXTwitter className="text-[16px]" aria-hidden="true" />
               </a>
               <a
                 href="#facebook"
                 aria-label="Bechedaw on Facebook"
                 className={socialLinkClassName}
               >
-                <span
-                  className="material-symbols-outlined text-[18px]"
-                  aria-hidden="true"
-                >
-                  public
-                </span>
+                <MdPublic className="text-[18px]" aria-hidden="true" />
               </a>
               <a
                 href="#instagram"
                 aria-label="Bechedaw on Instagram"
                 className={socialLinkClassName}
               >
-                <span
-                  className="material-symbols-outlined text-[18px]"
-                  aria-hidden="true"
-                >
-                  photo_camera
-                </span>
+                <MdPhotoCamera className="text-[18px]" aria-hidden="true" />
               </a>
             </div>
           </div>

@@ -3,6 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
+import { FaFacebook } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
+import {
+  MdArrowBack,
+  MdArrowForward,
+  MdLock,
+  MdMail,
+  MdVerifiedUser,
+  MdVisibility,
+  MdVisibilityOff,
+} from "react-icons/md";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -39,12 +50,7 @@ export default function LoginPage() {
             href="/"
             className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-surface/80 px-3.5 py-2 font-label text-label-md text-light-on-surface-variant backdrop-blur transition-colors duration-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
-            <span
-              className="material-symbols-outlined text-[16px]"
-              aria-hidden="true"
-            >
-              arrow_back
-            </span>
+            <MdArrowBack className="text-[16px]" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
         </div>
@@ -63,12 +69,7 @@ export default function LoginPage() {
 
             <div className="mb-7 flex flex-col items-center gap-2.5 text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container px-3 py-1 font-label text-label-md text-light-on-primary-container">
-                <span
-                  className="material-symbols-outlined text-[16px]"
-                  aria-hidden="true"
-                >
-                  lock
-                </span>
+                <MdLock className="text-[16px]" aria-hidden="true" />
                 <span>Secure Sign In</span>
               </span>
               <h1
@@ -92,12 +93,10 @@ export default function LoginPage() {
                   Email address
                 </label>
                 <div className="relative">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                  <MdMail
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
                     aria-hidden="true"
-                  >
-                    mail
-                  </span>
+                  />
                   <input
                     id="login-email"
                     name="email"
@@ -119,12 +118,10 @@ export default function LoginPage() {
                   Password
                 </label>
                 <div className="relative">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                  <MdLock
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
                     aria-hidden="true"
-                  >
-                    lock
-                  </span>
+                  />
                   <input
                     id="login-password"
                     name="password"
@@ -144,12 +141,17 @@ export default function LoginPage() {
                     onClick={() => setShowPassword((current) => !current)}
                     className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-sm text-light-outline transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <span
-                      className="material-symbols-outlined text-[20px]"
-                      aria-hidden="true"
-                    >
-                      {showPassword ? "visibility_off" : "visibility"}
-                    </span>
+                    {showPassword ? (
+                      <MdVisibilityOff
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <MdVisibility
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </div>
               </div>
@@ -180,12 +182,10 @@ export default function LoginPage() {
                 className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/50"
               >
                 <span>Sign In</span>
-                <span
-                  className="material-symbols-outlined text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
+                <MdArrowForward
+                  className="text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
                   aria-hidden="true"
-                >
-                  arrow_forward
-                </span>
+                />
               </button>
             </form>
 
@@ -211,30 +211,7 @@ export default function LoginPage() {
                     aria-label="Continue with Google"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      aria-hidden="true"
-                      className="shrink-0"
-                    >
-                      <path
-                        fill="#4285F4"
-                        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.13-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"
-                      />
-                    </svg>
+                    <FcGoogle className="shrink-0 text-[18px]" aria-hidden="true" />
                     <span>Google</span>
                   </button>
 
@@ -243,18 +220,10 @@ export default function LoginPage() {
                     aria-label="Continue with Facebook"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
+                    <FaFacebook
+                      className="shrink-0 text-[18px] text-[#1877F2]"
                       aria-hidden="true"
-                      className="shrink-0"
-                    >
-                      <path
-                        fill="#1877F2"
-                        d="M24 12.073C24 5.446 18.627.073 12 .073S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-                      />
-                    </svg>
+                    />
                     <span>Facebook</span>
                   </button>
                 </div>
@@ -273,13 +242,10 @@ export default function LoginPage() {
           </section>
 
           <p className="mt-5 flex items-center justify-center gap-1.5 text-center font-body text-[12px] leading-4.5 text-light-on-surface-variant">
-            <span
-              className="material-symbols-outlined text-[16px] text-light-primary"
+            <MdVerifiedUser
+              className="text-[16px] text-light-primary"
               aria-hidden="true"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              verified_user
-            </span>
+            />
             <span>Trusted by 12,400+ neighbours across Bangladesh</span>
           </p>
         </div>

@@ -1,26 +1,17 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
+import {
+  MdArrowForward,
+  MdAutoAwesome,
+  MdFactCheck,
+  MdLocationOn,
+  MdReviews,
+  MdSecurity,
+  MdSmartToy,
+  MdStar,
+  MdVerified,
+  MdVerifiedUser,
+} from "react-icons/md";
 import WishlistButton from "@/components/WishlistButton";
-
-function Icon({
-  name,
-  className = "",
-  style,
-}: {
-  name: string;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <span
-      className={`material-symbols-outlined ${className}`}
-      aria-hidden="true"
-      style={style}
-    >
-      {name}
-    </span>
-  );
-}
 
 const categories = [
   {
@@ -157,34 +148,34 @@ const listings: Listing[] = [
 
 const trustFeatures = [
   {
-    icon: "verified_user",
+    icon: MdVerifiedUser,
     title: "Verified Sellers",
     description:
       "Every seller goes through an approval process to improve marketplace trust.",
     accent: false,
   },
   {
-    icon: "fact_check",
+    icon: MdFactCheck,
     title: "Moderated Listings",
     description: "Products are reviewed before becoming publicly available.",
     accent: false,
   },
   {
-    icon: "shield_lock",
+    icon: MdSecurity,
     title: "Secure Payments",
     description:
       "Complete transactions through trusted online payment gateways.",
     accent: false,
   },
   {
-    icon: "reviews",
+    icon: MdReviews,
     title: "Community Reviews",
     description:
       "Make better decisions through buyer ratings and genuine reviews.",
     accent: false,
   },
   {
-    icon: "auto_awesome",
+    icon: MdAutoAwesome,
     title: "AI Shopping Assistant",
     description:
       "Find suitable products faster with our intelligent shopping assistant.",
@@ -261,11 +252,11 @@ export default function Home() {
     <>
         {/* Hero */}
         <section className="bg-light-background pt-10 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
               <div className="lg:col-span-6 flex flex-col items-start gap-6">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
-                  <Icon name="verified" className="text-[16px]" />
+                  <MdVerified className="text-[16px]" aria-hidden="true" />
                   <span>Your Community Marketplace</span>
                 </span>
 
@@ -286,7 +277,7 @@ export default function Home() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change w-full sm:w-auto"
                   >
                     <span>Explore Listings</span>
-                    <Icon name="arrow_forward" className="text-[18px]" />
+                    <MdArrowForward className="text-[18px]" aria-hidden="true" />
                   </a>
                   <a
                     href="#become-seller"
@@ -299,7 +290,7 @@ export default function Home() {
 
               <div className="lg:col-span-6">
                 <div className="bg-light-primary-container rounded-xl p-4 sm:p-5 border border-light-outline-variant flex flex-col gap-4">
-                  <div className="relative aspect-[4/3] rounded-lg overflow-hidden bg-light-surface border border-light-outline-variant">
+                  <div className="relative aspect-4/3 rounded-lg overflow-hidden bg-light-surface border border-light-outline-variant">
                     <Image
                       src="/images/image_2.png"
                       alt="Curated pre-owned smartphone, DSLR camera, mid-century armchair, and leather tote in a sunlit room"
@@ -346,7 +337,7 @@ export default function Home() {
           id="categories"
           className="py-14 lg:py-20 bg-light-surface border-y border-light-outline-variant"
         >
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 lg:mb-10">
               <div>
                 <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
@@ -365,7 +356,7 @@ export default function Home() {
                   href="#featured"
                   className="group bg-light-background border border-light-outline-variant rounded-md overflow-hidden flex flex-col h-full transition-all duration-card-hover ease-card-hover hover:-translate-y-0.5 hover:border-light-primary"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-light-surface-container-low">
+                  <div className="relative aspect-4/3 overflow-hidden bg-light-surface-container-low">
                     <Image
                       src={category.image}
                       alt={category.alt}
@@ -383,9 +374,9 @@ export default function Home() {
                         {category.count}
                       </p>
                     </div>
-                    <Icon
-                      name="arrow_forward"
+                    <MdArrowForward
                       className="text-light-primary text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
+                      aria-hidden="true"
                     />
                   </div>
                 </a>
@@ -399,7 +390,7 @@ export default function Home() {
           id="featured"
           className="py-14 lg:py-20 bg-light-background"
         >
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 lg:mb-10">
               <div>
                 <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
@@ -414,7 +405,7 @@ export default function Home() {
                 className="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary hover:text-light-secondary transition-colors duration-state-change shrink-0"
               >
                 <span>View All Listings</span>
-                <Icon name="arrow_forward" className="text-[18px]" />
+                <MdArrowForward className="text-[18px]" aria-hidden="true" />
               </a>
             </div>
 
@@ -425,7 +416,7 @@ export default function Home() {
                   className="group bg-light-surface border border-light-outline-variant rounded-md overflow-hidden flex flex-col justify-between h-full transition-all duration-card-hover ease-card-hover hover:-translate-y-0.5 hover:shadow-md"
                 >
                   <div>
-                    <div className="relative aspect-[4/3] bg-light-surface-container-low overflow-hidden">
+                    <div className="relative aspect-4/3 bg-light-surface-container-low overflow-hidden">
                       <Image
                         src={listing.image}
                         alt={listing.imageAlt}
@@ -481,9 +472,9 @@ export default function Home() {
                           </span>
                         </div>
                         <div className="flex items-center gap-1 shrink-0 font-body text-label-sm">
-                          <Icon
-                            name="location_on"
+                          <MdLocationOn
                             className="text-[15px] text-light-primary"
+                            aria-hidden="true"
                           />
                           <span>{listing.location}</span>
                         </div>
@@ -509,7 +500,7 @@ export default function Home() {
           id="why-bechedaw"
           className="py-14 lg:py-20 bg-light-surface-container-low border-y border-light-outline-variant"
         >
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
                 Buy and Sell with Confidence
@@ -534,7 +525,7 @@ export default function Home() {
                     }`}
                     aria-hidden="true"
                   >
-                    <Icon name={feature.icon} className="text-[24px]" />
+                    <feature.icon className="text-[24px]" aria-hidden="true" />
                   </span>
                   <h3 className="font-title text-title-md text-light-on-surface">
                     {feature.title}
@@ -550,7 +541,7 @@ export default function Home() {
 
         {/* How It Works */}
         <section className="py-14 lg:py-20 bg-light-surface">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-12">
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
                 Start Buying and Selling in Four Easy Steps
@@ -590,12 +581,12 @@ export default function Home() {
 
         {/* AI Shopping Assistant Promotion */}
         <section className="py-14 lg:py-20 bg-light-background border-t border-light-outline-variant">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="bg-light-surface border border-light-outline-variant rounded-xl p-6 sm:p-10 lg:p-12">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
                 <div className="lg:col-span-5 flex flex-col items-start gap-5">
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-primary-container text-light-on-primary-container font-label text-label-md">
-                    <Icon name="smart_toy" className="text-[16px]" />
+                    <MdSmartToy className="text-[16px]" aria-hidden="true" />
                     <span>Bechedaw Assistant</span>
                   </span>
                   <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
@@ -610,7 +601,7 @@ export default function Home() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change"
                   >
                     <span>Try AI Assistant</span>
-                    <Icon name="arrow_forward" className="text-[18px]" />
+                    <MdArrowForward className="text-[18px]" aria-hidden="true" />
                   </a>
                 </div>
 
@@ -622,7 +613,10 @@ export default function Home() {
                           className="w-8 h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center"
                           aria-hidden="true"
                         >
-                          <Icon name="auto_awesome" className="text-[18px]" />
+                          <MdAutoAwesome
+                            className="text-[18px]"
+                            aria-hidden="true"
+                          />
                         </span>
                         <div>
                           <p className="font-title text-label-lg text-light-on-surface">
@@ -649,7 +643,7 @@ export default function Home() {
                         className="w-7 h-7 rounded-full bg-light-primary-container text-light-primary flex items-center justify-center shrink-0 mt-0.5"
                         aria-hidden="true"
                       >
-                        <Icon name="smart_toy" className="text-[16px]" />
+                        <MdSmartToy className="text-[16px]" aria-hidden="true" />
                       </span>
                       <div className="flex flex-col gap-3 flex-1 min-w-0">
                         <div className="bg-light-surface border border-light-outline-variant rounded-lg rounded-tl-sm px-4 py-2.5">
@@ -711,7 +705,7 @@ export default function Home() {
 
         {/* Testimonials */}
         <section className="py-14 lg:py-20 bg-light-surface border-t border-light-outline-variant">
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-2xl mx-auto mb-10">
               <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-surface text-balance">
                 What Our Community Says
@@ -730,11 +724,10 @@ export default function Home() {
                       aria-label="5 out of 5 stars"
                     >
                       {Array.from({ length: 5 }, (_, index) => (
-                        <Icon
+                        <MdStar
                           key={index}
-                          name="star"
                           className="text-[18px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
+                          aria-hidden="true"
                         />
                       ))}
                     </div>
@@ -770,7 +763,7 @@ export default function Home() {
           id="become-seller"
           className="py-14 lg:py-20 bg-light-background"
         >
-          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="rounded-xl overflow-hidden border border-light-outline-variant grid grid-cols-1 lg:grid-cols-12">
               <div className="lg:col-span-7 bg-light-secondary text-light-on-secondary p-8 sm:p-12 flex flex-col justify-center items-start gap-5">
                 <h2 className="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-secondary text-balance">
@@ -787,14 +780,14 @@ export default function Home() {
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-light-surface text-light-secondary font-label text-label-lg hover:bg-light-secondary-container transition-colors duration-state-change"
                   >
                     <span>Start Selling Today</span>
-                    <Icon name="arrow_forward" className="text-[18px]" />
+                    <MdArrowForward className="text-[18px]" aria-hidden="true" />
                   </a>
                 </div>
                 <p className="font-label text-label-md text-light-secondary-container">
                   Simple listings. Trusted buyers. Secure transactions.
                 </p>
               </div>
-              <div className="relative lg:col-span-5 min-h-[260px] bg-light-surface-container-low">
+              <div className="relative lg:col-span-5 min-h-65 bg-light-surface-container-low">
                 <Image
                   src="/images/image_15.png"
                   alt="Seller packing pre-owned items"

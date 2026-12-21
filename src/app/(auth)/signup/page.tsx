@@ -1,14 +1,202 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { redirect } from "next/navigation";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FormEvent,
+} from "react";
+import { FaFacebook } from "react-icons/fa";
+import { FcGoogle } from "react-icons/fc";
+import {
+  MdArrowBack,
+  MdArrowForward,
+  MdCloudUpload,
+  MdDelete,
+  MdLock,
+  MdMail,
+  MdPerson,
+  MdPersonAdd,
+  MdShoppingBag,
+  MdStorefront,
+  MdSync,
+  MdVerifiedUser,
+  MdVisibility,
+  MdVisibilityOff,
+} from "react-icons/md";
+import { toast, Bounce } from "react-toastify";
+
+const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
+const ALLOWED_AVATAR_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+];
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  const passwordsMismatch =
+    confirmPassword.length > 0 && password !== confirmPassword;
+
+  useEffect(() => {
+    return () => {
+      if (avatarPreview) {
+        URL.revokeObjectURL(avatarPreview);
+      }
+    };
+  }, [avatarPreview]);
+
+  function handleAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+
+    if (!file) {
+      return;
+    }
+
+    if (!ALLOWED_AVATAR_TYPES.includes(file.type)) {
+      setAvatarError(
+        "Unsupported image format. Use JPG, PNG, WEBP or GIF."
+      );
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > MAX_AVATAR_SIZE) {
+      setAvatarError("Image must be 5 MB or smaller.");
+      event.target.value = "";
+      return;
+    }
+
+    setAvatarFile(file);
+    setAvatarPreview(URL.createObjectURL(file));
+    setAvatarError(null);
+    setFormError(null);
+  }
+
+  function removeAvatar() {
+    setAvatarFile(null);
+    setAvatarPreview(null);
+    setAvatarError(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  }
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError(null);
+
+    if (password !== confirmPassword) {
+      confirmPasswordRef.current?.focus();
+      return;
+    }
+
+    const formdata = new FormData(e.currentTarget);
+    let imageUrl: string | null = null;
+
+    if (avatarFile) {
+      setIsUploading(true);
+
+      try {
+        const uploadData = new FormData();
+        uploadData.append("image", avatarFile);
+
+        const response = await fetch("/api/upload", {
+          method: "POST",
+          body: uploadData,
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result?.error || "Failed to upload profile picture.");
+        }
+
+        imageUrl = result.url;
+      } catch (error) {
+        setFormError(
+          error instanceof Error
+            ? error.message
+            : "Failed to upload profile picture. Please try again."
+        );
+        return;
+      } finally {
+        setIsUploading(false);
+      }
+    }
+
+    const name = formdata.get("name");
+    const email = formdata.get("email");
+    const submittedPassword = formdata.get("password");
+    const role = formdata.get("accountType");
+
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      typeof email !== "string" ||
+      !email.trim() ||
+      typeof submittedPassword !== "string" ||
+      !submittedPassword ||
+      (role !== "buyer" && role !== "seller")
+    ) {
+      setFormError("Please complete all required signup fields.");
+      return;
+    }
+
+    const { data, error } = await authClient.signUp.email({
+      name: name.trim(),
+      email: email.trim(),
+      password: submittedPassword,
+      role:role,
+      isApprovedseller: "pending",
+      image: imageUrl ?? undefined,
+      termsAccepted: formdata.get("terms") === "on",
+    });
+
+     if (data) {
+      toast.success("successfully sign-up", {
+        position: "bottom-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        transition: Bounce,
+      });
+      redirect("/");
+    }
+
+    if (error) {
+      toast.error(error.message, {
+        position: "bottom-right",
+        autoClose: 5000,
+        hideProgressBar: false,
+        closeOnClick: false,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+        transition: Bounce,
+      });
+    }
   }
 
   return (
@@ -39,12 +227,7 @@ export default function SignupPage() {
             href="/"
             className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-surface/80 px-3.5 py-2 font-label text-label-md text-light-on-surface-variant backdrop-blur transition-colors duration-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
           >
-            <span
-              className="material-symbols-outlined text-[16px]"
-              aria-hidden="true"
-            >
-              arrow_back
-            </span>
+            <MdArrowBack className="text-[16px]" aria-hidden="true" />
             <span>Back to Home</span>
           </Link>
         </div>
@@ -63,12 +246,7 @@ export default function SignupPage() {
 
             <div className="mb-7 flex flex-col items-center gap-2.5 text-center">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-light-primary-container px-3 py-1 font-label text-label-md text-light-on-primary-container">
-                <span
-                  className="material-symbols-outlined text-[16px]"
-                  aria-hidden="true"
-                >
-                  person_add
-                </span>
+                <MdPersonAdd className="text-[16px]" aria-hidden="true" />
                 <span>Join the Community</span>
               </span>
               <h1
@@ -84,12 +262,85 @@ export default function SignupPage() {
             </div>
 
             <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+              <input type="hidden" name="isApprovedseller" value="pending" />
+
+              <div className="flex flex-col gap-1.5">
+                <span className="font-label text-label-lg text-light-on-surface">
+                  Profile picture
+                </span>
+                <div className="flex items-center gap-4 rounded border border-light-outline-variant bg-light-background p-3.5">
+                  {avatarPreview ? (
+                    <Image
+                      src={avatarPreview}
+                      alt="Profile picture preview"
+                      width={80}
+                      height={80}
+                      unoptimized
+                      className="h-20 w-20 shrink-0 rounded-full border border-light-outline-variant object-cover"
+                    />
+                  ) : (
+                    <span
+                      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-dashed border-light-outline bg-light-surface-container-low text-light-outline"
+                      aria-hidden="true"
+                    >
+                      <MdPerson className="text-[34px]" />
+                    </span>
+                  )}
+
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        ref={fileInputRef}
+                        id="signup-avatar"
+                        name="avatar"
+                        type="file"
+                        accept={ALLOWED_AVATAR_TYPES.join(",")}
+                        onChange={handleAvatarChange}
+                        className="peer sr-only"
+                      />
+                      <label
+                        htmlFor="signup-avatar"
+                        className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded border border-light-outline-variant bg-light-surface px-3 py-2 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-primary hover:text-light-primary peer-focus-visible:ring-2 peer-focus-visible:ring-light-primary/40"
+                      >
+                        <MdCloudUpload
+                          className="text-[18px]"
+                          aria-hidden="true"
+                        />
+                        <span>{avatarFile ? "Change photo" : "Upload photo"}</span>
+                      </label>
+
+                      {avatarFile && (
+                        <button
+                          type="button"
+                          onClick={removeAvatar}
+                          className="inline-flex items-center justify-center gap-1.5 rounded px-2.5 py-2 font-label text-label-lg text-error transition-colors duration-state-change hover:bg-error/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error/40"
+                        >
+                          <MdDelete className="text-[18px]" aria-hidden="true" />
+                          <span>Remove</span>
+                        </button>
+                      )}
+                    </div>
+                    <p className="font-body text-[12px] leading-4.5 text-light-outline">
+                      JPG, PNG, WEBP or GIF · Max 5 MB.
+                    </p>
+                  </div>
+                </div>
+                {avatarError && (
+                  <p
+                    role="alert"
+                    className="font-body text-[12px] leading-4.5 text-error"
+                  >
+                    {avatarError}
+                  </p>
+                )}
+              </div>
+
               <fieldset>
                 <legend className="mb-1.5 font-label text-label-lg text-light-on-surface">
                   I&apos;m joining as
                 </legend>
                 <div className="grid grid-cols-2 gap-3">
-                  <label className="relative flex cursor-pointer flex-col gap-2.5 rounded border border-light-outline-variant bg-light-background p-3.5 pr-9 transition-colors duration-state-change hover:border-light-primary has-checked:border-light-primary has-checked:bg-light-primary-container has-focus-visible:ring-2 has-focus-visible:ring-light-primary/40">
+                  <label className="relative flex cursor-pointer items-center gap-2.5 rounded border border-light-outline-variant bg-light-background p-3.5 pr-9 transition-colors duration-state-change hover:border-light-primary has-checked:border-light-primary has-checked:bg-light-primary-container has-focus-visible:ring-2 has-focus-visible:ring-light-primary/40">
                     <input
                       type="radio"
                       name="accountType"
@@ -102,21 +353,14 @@ export default function SignupPage() {
                       className="flex h-9 w-9 items-center justify-center rounded bg-light-primary text-light-on-primary"
                       aria-hidden="true"
                     >
-                      <span className="material-symbols-outlined text-[20px]">
-                        shopping_bag
-                      </span>
+                      <MdShoppingBag className="text-[20px]" />
                     </span>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-title text-title-md text-light-on-surface">
-                        Buyer
-                      </span>
-                      <span className="font-body text-[12px] leading-4.5 text-light-on-surface-variant">
-                        Find great deals
-                      </span>
+                    <span className="font-title text-title-md text-light-on-surface">
+                      Buyer
                     </span>
                   </label>
 
-                  <label className="relative flex cursor-pointer flex-col gap-2.5 rounded border border-light-outline-variant bg-light-background p-3.5 pr-9 transition-colors duration-state-change hover:border-light-primary has-checked:border-light-primary has-checked:bg-light-primary-container has-focus-visible:ring-2 has-focus-visible:ring-light-primary/40">
+                  <label className="relative flex cursor-pointer items-center gap-2.5 rounded border border-light-outline-variant bg-light-background p-3.5 pr-9 transition-colors duration-state-change hover:border-light-primary has-checked:border-light-primary has-checked:bg-light-primary-container has-focus-visible:ring-2 has-focus-visible:ring-light-primary/40">
                     <input
                       type="radio"
                       name="accountType"
@@ -128,17 +372,10 @@ export default function SignupPage() {
                       className="flex h-9 w-9 items-center justify-center rounded bg-accent text-on-accent"
                       aria-hidden="true"
                     >
-                      <span className="material-symbols-outlined text-[20px]">
-                        storefront
-                      </span>
+                      <MdStorefront className="text-[20px]" />
                     </span>
-                    <span className="flex flex-col gap-0.5">
-                      <span className="font-title text-title-md text-light-on-surface">
-                        Seller
-                      </span>
-                      <span className="font-body text-[12px] leading-4.5 text-light-on-surface-variant">
-                        List and sell items
-                      </span>
+                    <span className="font-title text-title-md text-light-on-surface">
+                      Seller
                     </span>
                   </label>
                 </div>
@@ -152,12 +389,10 @@ export default function SignupPage() {
                   Full name
                 </label>
                 <div className="relative">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                  <MdPerson
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
                     aria-hidden="true"
-                  >
-                    person
-                  </span>
+                  />
                   <input
                     id="signup-name"
                     name="name"
@@ -178,12 +413,10 @@ export default function SignupPage() {
                   Email address
                 </label>
                 <div className="relative">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                  <MdMail
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
                     aria-hidden="true"
-                  >
-                    mail
-                  </span>
+                  />
                   <input
                     id="signup-email"
                     name="email"
@@ -205,12 +438,10 @@ export default function SignupPage() {
                   Password
                 </label>
                 <div className="relative">
-                  <span
-                    className="material-symbols-outlined pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                  <MdLock
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
                     aria-hidden="true"
-                  >
-                    lock
-                  </span>
+                  />
                   <input
                     id="signup-password"
                     name="password"
@@ -219,6 +450,11 @@ export default function SignupPage() {
                     placeholder="Create a password"
                     minLength={8}
                     required
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     aria-describedby="signup-password-hint"
                     className="h-12 w-full rounded border border-light-outline-variant bg-light-background pl-11 pr-12 font-body text-body-lg text-light-on-surface placeholder:text-light-outline outline-none transition-colors duration-state-change focus:border-light-primary focus:bg-light-surface focus:ring-2 focus:ring-light-primary/20"
                   />
@@ -232,12 +468,17 @@ export default function SignupPage() {
                     onClick={() => setShowPassword((current) => !current)}
                     className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-sm text-light-outline transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <span
-                      className="material-symbols-outlined text-[20px]"
-                      aria-hidden="true"
-                    >
-                      {showPassword ? "visibility_off" : "visibility"}
-                    </span>
+                    {showPassword ? (
+                      <MdVisibilityOff
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <MdVisibility
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    )}
                   </button>
                 </div>
                 <p
@@ -246,6 +487,81 @@ export default function SignupPage() {
                 >
                   Use at least 8 characters with a mix of letters and numbers.
                 </p>
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label
+                  htmlFor="signup-confirm-password"
+                  className="font-label text-label-lg text-light-on-surface"
+                >
+                  Confirm password
+                </label>
+                <div className="relative">
+                  <MdLock
+                    className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[20px] text-light-outline"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={confirmPasswordRef}
+                    id="signup-confirm-password"
+                    name="confirmPassword"
+                    type={showConfirmPassword ? "text" : "password"}
+                    autoComplete="new-password"
+                    placeholder="Re-enter your password"
+                    required
+                    value={confirmPassword}
+                    onChange={(event) => {
+                      setConfirmPassword(event.target.value);
+                      if (formError) setFormError(null);
+                    }}
+                    aria-invalid={passwordsMismatch || undefined}
+                    aria-describedby={
+                      passwordsMismatch
+                        ? "signup-confirm-password-error"
+                        : undefined
+                    }
+                    className={`h-12 w-full rounded border bg-light-background pl-11 pr-12 font-body text-body-lg text-light-on-surface placeholder:text-light-outline outline-none transition-colors duration-state-change focus:bg-light-surface focus:ring-2 ${
+                      passwordsMismatch
+                        ? "border-error focus:border-error focus:ring-error/20"
+                        : "border-light-outline-variant focus:border-light-primary focus:ring-light-primary/20"
+                    }`}
+                  />
+                  <button
+                    type="button"
+                    aria-label={
+                      showConfirmPassword
+                        ? "Hide confirm password"
+                        : "Show confirm password"
+                    }
+                    aria-pressed={showConfirmPassword}
+                    aria-controls="signup-confirm-password"
+                    onClick={() =>
+                      setShowConfirmPassword((current) => !current)
+                    }
+                    className="absolute right-1.5 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-sm text-light-outline transition-colors duration-state-change hover:bg-light-surface-container-low hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+                  >
+                    {showConfirmPassword ? (
+                      <MdVisibilityOff
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <MdVisibility
+                        className="text-[20px]"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </button>
+                </div>
+                {passwordsMismatch && (
+                  <p
+                    id="signup-confirm-password-error"
+                    role="alert"
+                    className="font-body text-[12px] leading-4.5 text-error"
+                  >
+                    Passwords do not match.
+                  </p>
+                )}
               </div>
 
               <div className="flex items-start gap-2.5">
@@ -280,17 +596,37 @@ export default function SignupPage() {
                 </p>
               </div>
 
+              {formError && (
+                <p
+                  role="alert"
+                  className="rounded border border-error/30 bg-error/5 px-3.5 py-2.5 font-body text-body-md text-error"
+                >
+                  {formError}
+                </p>
+              )}
+
               <button
                 type="submit"
-                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/50"
+                disabled={isUploading}
+                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/50 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <span>Create Account</span>
-                <span
-                  className="material-symbols-outlined text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                >
-                  arrow_forward
-                </span>
+                {isUploading ? (
+                  <>
+                    <MdSync
+                      className="animate-spin text-[18px]"
+                      aria-hidden="true"
+                    />
+                    <span>Creating Account...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Create Account</span>
+                    <MdArrowForward
+                      className="text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
               </button>
             </form>
 
@@ -316,30 +652,10 @@ export default function SignupPage() {
                     aria-label="Continue with Google"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
+                    <FcGoogle
+                      className="shrink-0 text-[18px]"
                       aria-hidden="true"
-                      className="shrink-0"
-                    >
-                      <path
-                        fill="#4285F4"
-                        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"
-                      />
-                      <path
-                        fill="#34A853"
-                        d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.88-3c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"
-                      />
-                      <path
-                        fill="#FBBC05"
-                        d="M5.28 14.29A7.2 7.2 0 0 1 4.9 12c0-.79.13-1.56.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"
-                      />
-                      <path
-                        fill="#EA4335"
-                        d="M12 4.75c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"
-                      />
-                    </svg>
+                    />
                     <span>Google</span>
                   </button>
 
@@ -348,18 +664,10 @@ export default function SignupPage() {
                     aria-label="Continue with Facebook"
                     className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                   >
-                    <svg
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
+                    <FaFacebook
+                      className="shrink-0 text-[18px] text-[#1877F2]"
                       aria-hidden="true"
-                      className="shrink-0"
-                    >
-                      <path
-                        fill="#1877F2"
-                        d="M24 12.073C24 5.446 18.627.073 12 .073S0 5.446 0 12.073c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"
-                      />
-                    </svg>
+                    />
                     <span>Facebook</span>
                   </button>
                 </div>
@@ -378,13 +686,10 @@ export default function SignupPage() {
           </section>
 
           <p className="mt-5 flex items-center justify-center gap-1.5 text-center font-body text-[12px] leading-4.5 text-light-on-surface-variant">
-            <span
-              className="material-symbols-outlined text-[16px] text-light-primary"
+            <MdVerifiedUser
+              className="text-[16px] text-light-primary"
               aria-hidden="true"
-              style={{ fontVariationSettings: "'FILL' 1" }}
-            >
-              verified_user
-            </span>
+            />
             <span>Free to join · Verified sellers · Secure escrow</span>
           </p>
         </div>
