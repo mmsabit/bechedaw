@@ -6,7 +6,6 @@ import {
   MdDashboard,
   MdFlag,
   MdListAlt,
-  MdLock,
   MdPeopleOutline,
   MdStoreMallDirectory,
 } from "react-icons/md";
@@ -194,11 +193,11 @@ export default async function AdminLayout({
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="mx-auto w-full max-w-[1440px]">{children}</div>
+          <div className="mx-auto w-full max-w-360">{children}</div>
         </main>
 
         <footer className="border-t border-light-outline-variant bg-light-surface">
-          <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-2 px-4 py-4 text-center font-body text-label-md text-light-outline sm:flex-row sm:px-6 sm:text-left lg:px-8">
+          <div className="mx-auto flex max-w-360 flex-col items-center justify-between gap-2 px-4 py-4 text-center font-body text-label-md text-light-outline sm:flex-row sm:px-6 sm:text-left lg:px-8">
             <p>© 2026 Bechedaw.com · Admin Console</p>
             <p>Role-restricted access · Audit logging enabled</p>
           </div>

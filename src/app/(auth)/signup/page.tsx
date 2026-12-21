@@ -1,5 +1,6 @@
 "use client";
 
+import GoogleLogin from "@/components/auth/GoogleLogin";
 import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,8 +12,6 @@ import {
   type ChangeEvent,
   type FormEvent,
 } from "react";
-import { FaFacebook } from "react-icons/fa";
-import { FcGoogle } from "react-icons/fc";
 import {
   MdArrowBack,
   MdArrowForward,
@@ -646,30 +645,8 @@ export default function SignupPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    type="button"
-                    aria-label="Continue with Google"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
-                  >
-                    <FcGoogle
-                      className="shrink-0 text-[18px]"
-                      aria-hidden="true"
-                    />
-                    <span>Google</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    aria-label="Continue with Facebook"
-                    className="inline-flex h-11 items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface px-3 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-outline hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
-                  >
-                    <FaFacebook
-                      className="shrink-0 text-[18px] text-[#1877F2]"
-                      aria-hidden="true"
-                    />
-                    <span>Facebook</span>
-                  </button>
+                <div>
+                  <GoogleLogin/>
                 </div>
               </div>
 

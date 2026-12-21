@@ -2,33 +2,39 @@ import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 
-const client = new MongoClient(process.env.DB_URI  as string);
+const client = new MongoClient(process.env.DB_URI as string);
 const db = client.db("bechedaw");
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
     client,
   }),
-  user: {
-       additionalFields: {
-          role: {
-              type: ["admin","buyer","seller"],
-              input: true,
-              defaultValue:"buyer"
-            },
-          isApprovedseller:{
-            type: ["reject","accept","pending"],
-            input: true,
-            defaultValue: "pending",
-          },
-          termsAccepted:{
-            type: "boolean",
-            input: true,
-            defaultValue: false,
-          }
-        }
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID as string,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET as string,
     },
-    emailAndPassword: { 
-    enabled: true, 
-  }, 
-});
+  },
+    user: {
+      additionalFields: {
+        role: {
+          type: ["admin", "buyer", "seller"],
+          input: true,
+          defaultValue: "buyer"
+        },
+        isApprovedseller: {
+          type: ["reject", "accept", "pending"],
+          input: true,
+          defaultValue: "pending",
+        },
+        termsAccepted: {
+          type: "boolean",
+          input: true,
+          defaultValue: false,
+        }
+      }
+    },
+    emailAndPassword: {
+      enabled: true,
+    },
+  });
