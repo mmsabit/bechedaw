@@ -18,7 +18,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Bechedaw
 
-Homepage lives in `src/app/(main)/page.tsx`; the `(main)` layout wraps pages with the global `SiteHeader` and `SiteFooter`. Auth pages live in `src/app/(auth)/login/page.tsx` and `src/app/(auth)/signup/page.tsx` (self-contained client pages) using the separate `(auth)` layout. Add future header/footer pages under `src/app/(main)/`. Homepage is ported from the static design in `../code.html`; interactive client pieces are in `src/components/` (`SiteHeader`, `WishlistButton`) and design assets in `public/images/`. Icons use `react-icons` across components and pages.
+Homepage lives in `src/app/(main)/page.tsx`; the `(main)` layout wraps pages with the global `SiteHeader` and `SiteFooter`. Auth pages live in `src/app/(auth)/login/page.tsx` and `src/app/(auth)/signup/page.tsx` (self-contained client pages) using the separate `(auth)` layout. Role dashboards live under `src/app/(dashboard)/` — `/buyer/dashboard`, `/seller/dashboard`, and `/admin/dashboard` each have their own layout and role guard (`src/lib/dashboard-auth.ts`); `/dashboard` redirects to the signed-in user's role dashboard. Add future header/footer pages under `src/app/(main)/`. Homepage is ported from the static design in `../code.html`; interactive client pieces are in `src/components/` (`SiteHeader`, `WishlistButton`, `SignOutButton`) and design assets in `public/images/`. Icons use `react-icons` across components and pages.
 
 ## Commands
 

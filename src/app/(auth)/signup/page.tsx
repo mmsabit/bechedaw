@@ -181,7 +181,7 @@ export default function SignupPage() {
         theme: "light",
         transition: Bounce,
       });
-      redirect("/");
+      redirect("/dashboard");
     }
 
     if (error) {

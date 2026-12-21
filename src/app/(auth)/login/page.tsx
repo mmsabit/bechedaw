@@ -50,7 +50,7 @@ export default function LoginPage() {
     const { data, error } = await authClient.signIn.email({
       email: email.trim(),
       password,
-      callbackURL: "/",
+      callbackURL: "/dashboard",
       rememberMe: formData.get("rememberMe") === "on",
     });
 
