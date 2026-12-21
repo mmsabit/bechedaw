@@ -1,6 +1,5 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import SiteHeader from "@/components/SiteHeader";
 import WishlistButton from "@/components/WishlistButton";
 
 function Icon({
@@ -257,42 +256,9 @@ const testimonials = [
   },
 ];
 
-const footerColumns = [
-  {
-    heading: "Explore",
-    links: [
-      { label: "Browse Listings", href: "#featured" },
-      { label: "Categories", href: "#categories" },
-      { label: "Featured Products", href: "#featured" },
-      { label: "Start Selling", href: "#become-seller" },
-    ],
-  },
-  {
-    heading: "Company",
-    links: [
-      { label: "About Us", href: "#why-bechedaw" },
-      { label: "Contact", href: "#footer" },
-      { label: "Terms & Conditions", href: "#terms" },
-      { label: "Privacy Policy", href: "#privacy" },
-    ],
-  },
-  {
-    heading: "Support",
-    links: [
-      { label: "Help Center", href: "#help" },
-      { label: "Buying Guide", href: "#buying-guide" },
-      { label: "Selling Guide", href: "#selling-guide" },
-      { label: "FAQs", href: "#faqs" },
-    ],
-  },
-];
-
 export default function Home() {
   return (
-    <div className="min-h-screen flex flex-col">
-      <SiteHeader />
-
-      <main id="top" className="flex-1">
+    <>
         {/* Hero */}
         <section className="bg-light-background pt-10 pb-14 lg:pt-16 lg:pb-20 overflow-hidden">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -817,7 +783,7 @@ export default function Home() {
                 </p>
                 <div className="pt-1">
                   <a
-                    href="#register"
+                    href="/signup"
                     className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded bg-light-surface text-light-secondary font-label text-label-lg hover:bg-light-secondary-container transition-colors duration-state-change"
                   >
                     <span>Start Selling Today</span>
@@ -840,92 +806,6 @@ export default function Home() {
             </div>
           </div>
         </section>
-      </main>
-
-      {/* Footer */}
-      <footer
-        id="footer"
-        className="bg-light-inverse-surface text-light-inverse-on-surface pt-14 pb-8"
-      >
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-12 border-b border-light-on-surface-variant/30">
-            <div className="flex flex-col gap-4">
-              <a
-                href="#top"
-                className="inline-flex items-center bg-light-surface rounded px-3 py-1.5 w-fit"
-              >
-                <Image
-                  src="/images/image_1.png"
-                  alt="Bechedaw.com — Community Marketplace"
-                  width={1536}
-                  height={1024}
-                  className="h-10 w-auto object-contain"
-                />
-              </a>
-              <p className="font-body text-body-md text-light-secondary-container">
-                A trusted community marketplace for buying and selling quality
-                pre-owned products across Bangladesh.
-              </p>
-              <div className="flex items-center gap-3 pt-1">
-                <a
-                  href="#x"
-                  aria-label="Bechedaw on X"
-                  className="w-9 h-9 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center hover:bg-light-primary transition-colors duration-state-change"
-                >
-                  <svg
-                    width="16"
-                    height="16"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </svg>
-                </a>
-                <a
-                  href="#facebook"
-                  aria-label="Bechedaw on Facebook"
-                  className="w-9 h-9 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center hover:bg-light-primary transition-colors duration-state-change"
-                >
-                  <Icon name="public" className="text-[18px]" />
-                </a>
-                <a
-                  href="#instagram"
-                  aria-label="Bechedaw on Instagram"
-                  className="w-9 h-9 rounded-full bg-light-secondary text-light-on-secondary flex items-center justify-center hover:bg-light-primary transition-colors duration-state-change"
-                >
-                  <Icon name="photo_camera" className="text-[18px]" />
-                </a>
-              </div>
-            </div>
-
-            {footerColumns.map((column) => (
-              <div key={column.heading} className="flex flex-col gap-3">
-                <h3 className="font-title text-label-lg text-light-inverse-on-surface">
-                  {column.heading}
-                </h3>
-                <ul className="flex flex-col gap-2.5 font-body text-body-md text-light-secondary-container">
-                  {column.links.map((link) => (
-                    <li key={link.label}>
-                      <a
-                        href={link.href}
-                        className="hover:text-light-inverse-on-surface transition-colors"
-                      >
-                        {link.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-body text-label-md text-light-secondary-container">
-            <p>© 2026 Bechedaw.com. All rights reserved.</p>
-            <p>Built for trusted local buying &amp; selling.</p>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </>
   );
 }
