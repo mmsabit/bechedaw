@@ -15,3 +15,26 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+# Bechedaw
+
+Homepage is ported from the static design in `../code.html`: markup lives in `src/app/page.tsx`, interactive client pieces in `src/components/` (`SiteHeader`, `WishlistButton`), and design assets in `public/images/`. Material Symbols icons are loaded from Google Fonts in `src/app/layout.tsx` and styled in `src/app/globals.css`.
+
+## Commands
+
+- Package manager is npm (`package-lock.json` is present; ignore the alternative package managers listed in `README.md`).
+- `npm run dev` — Next.js dev server on http://localhost:3000
+- `npm run build` / `npm run start`
+- `npm run lint` — ESLint 10 flat config in `eslint.config.mjs` (`eslint-config-next` core-web-vitals + TypeScript)
+- `npx tsc --noEmit` — typecheck (no dedicated script)
+- No test runner or tests are configured.
+- `next dev` / `next build` can rewrite the two `<!-- BEGIN:nextjs-... -->` blocks above; leave them in place and commit any changes instead of reverting.
+
+## Stack and conventions
+
+- Next.js `16.5.3`, React `19.3.1`, App Router in `src/app` (no `src/pages`).
+- Path alias `@/*` maps to `src/*` (`tsconfig.json`); TypeScript `strict` is on.
+- Tailwind CSS v4 is wired through Turbopack in `next.config.ts` using the `@tailwindcss/turbopack` CSS loader, not PostCSS. `src/app/globals.css` uses `@import "tailwindcss"` and `@theme inline`; colors/fonts are CSS variables defined there.
+- React Compiler is enabled (`reactCompiler: true` in `next.config.ts`).
+- Generated route prop types such as `LayoutProps<"/">` come from `.next/types`; regenerate with `next dev`/`next build` if they are missing.
+- Version-matched Next.js docs are bundled at `node_modules/next/dist/docs/` (`index.md`; App Router guide under `app/`). Read these before relying on pre-16 API conventions.
