@@ -1,10 +1,13 @@
 "use client";
 
+import { authClient } from "@/lib/auth-client";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { MdClose, MdMenu, MdSearch } from "react-icons/md";
+import AccountMenu from "./AccountMenu";
+import HeaderButton from "./HeaderButton";
 
 const navLinks = [
   { href: "/", label: "Home" },
@@ -18,13 +21,15 @@ export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const isHome = pathname === "/";
+  const { data: session, isPending } = authClient.useSession();
+  const user = session?.user;
 
   return (
     <header
       id="site-header"
       className="sticky top-0 z-40 bg-light-surface border-b border-light-outline-variant transition-shadow duration-state-change"
     >
-      <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="h-16 lg:h-20 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -85,18 +90,26 @@ export default function SiteHeader() {
           </form>
 
           <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
-            >
-              <span>Login</span>
-            </Link>
-            <Link
-              href="/signup"
-              className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change whitespace-nowrap"
-            >
-              <span>Register</span>
-            </Link>
+            {!isPending && user ? (
+              <div className="hidden sm:block">
+                <AccountMenu />
+              </div>
+            ) : !isPending ? (
+              <>
+                <Link
+                  href="/login"
+                  className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded bg-light-surface text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change whitespace-nowrap"
+                >
+                  <span>Login</span>
+                </Link>
+                <Link
+                  href="/signup"
+                  className="hidden sm:inline-flex items-center justify-center px-4 py-2 rounded bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-secondary transition-colors duration-state-change whitespace-nowrap"
+                >
+                  <span>Register</span>
+                </Link>
+              </>
+            ) : null}
             <button
               id="mobile-menu-toggle"
               type="button"
@@ -159,22 +172,7 @@ export default function SiteHeader() {
               </Link>
             ))}
           </nav>
-          <div className="sm:hidden grid grid-cols-2 gap-2.5 pt-2 border-t border-light-outline-variant">
-            <Link
-              href="/login"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded bg-light-surface border border-light-outline-variant text-light-on-surface font-label text-label-lg"
-            >
-              Login
-            </Link>
-            <Link
-              href="/signup"
-              onClick={() => setMenuOpen(false)}
-              className="inline-flex items-center justify-center px-4 py-2.5 rounded bg-light-primary text-light-on-primary font-label text-label-lg"
-            >
-              Register
-            </Link>
-          </div>
+          <HeaderButton/>
         </div>
       </div>
     </header>
