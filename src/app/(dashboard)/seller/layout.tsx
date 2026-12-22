@@ -48,7 +48,7 @@ export default async function SellerLayout({
   const approval = user.isApprovedseller ?? "pending";
 
   const approvalState =
-    approval === "accept"
+    approval === "approved"
       ? {
           label: "Verified seller",
           description: "Your storefront is live and accepting orders.",
@@ -56,7 +56,7 @@ export default async function SellerLayout({
           darkClass: "border-emerald-400/30 bg-emerald-400/10 text-emerald-50",
           lightClass: "border-emerald-200 bg-emerald-50 text-emerald-700",
         }
-      : approval === "reject"
+      : approval === "rejected"
         ? {
             label: "Approval rejected",
             description: "Review your store details and contact support.",
@@ -111,17 +111,6 @@ export default async function SellerLayout({
         </nav>
 
         <div className="mt-auto flex flex-col gap-4 pt-8">
-          <div
-            className={`rounded-lg border p-4 ${approvalState.darkClass}`}
-          >
-            <p className="flex items-center gap-1.5 font-title text-label-lg">
-              <ApprovalIcon className="text-[18px]" aria-hidden="true" />
-              <span>{approvalState.label}</span>
-            </p>
-            <p className="mt-1 font-body text-[12px] leading-4.5 opacity-85">
-              {approvalState.description}
-            </p>
-          </div>
 
           <div className="flex items-center gap-2.5 border-t border-white/10 pt-4">
             {user.image ? (
@@ -226,7 +215,7 @@ export default async function SellerLayout({
         </main>
 
         <footer className="border-t border-light-outline-variant bg-light-surface px-4 py-5 sm:px-6 lg:px-8">
-          <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 text-center font-body text-label-md text-light-outline sm:flex-row sm:text-left">
+          <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-center font-body text-label-md text-light-outline sm:flex-row sm:text-left">
             <p>© 2026 Bechedaw.com · Seller Studio</p>
             <p>Manage listings, orders and payouts in one place.</p>
           </div>

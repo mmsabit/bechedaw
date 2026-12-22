@@ -120,7 +120,7 @@ export default async function SellerDashboardPage() {
   const firstName = user.name?.trim().split(/\s+/)[0] || "there";
 
   const approvalBanner =
-    approval === "reject"
+    approval === "rejected"
       ? {
           title: "Your seller application needs attention",
           body: "Some details could not be verified. Update your store information or contact support to request another review.",

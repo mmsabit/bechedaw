@@ -23,7 +23,7 @@ export const auth = betterAuth({
           defaultValue: "buyer"
         },
         isApprovedseller: {
-          type: ["reject", "accept", "pending"],
+          type: ["pending", "approved", "rejected"],
           input: true,
           defaultValue: "pending",
         },
