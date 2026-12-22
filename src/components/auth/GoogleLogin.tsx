@@ -79,7 +79,7 @@ const GoogleLogin = () => {
       ) : (
         <>
           <FcGoogle className="shrink-0 text-[18px]" aria-hidden="true" />
-          <span>Google</span>
+          <span>Sign in With Google</span>
         </>
       )}
     </button>

@@ -2,33 +2,40 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
-  MdAccountBalanceWallet,
   MdDashboard,
   MdErrorOutline,
   MdHourglassTop,
   MdInventory2,
+  MdPendingActions,
   MdReceiptLong,
-  MdStorefront,
   MdVerified,
 } from "react-icons/md";
+import DashboardNavLinks from "@/components/dashboard/DashboardNavLinks";
 import SignOutButton from "@/components/SignOutButton";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 
 const sellerNav = [
   {
     label: "Overview",
-    href: "/seller/dashboard#overview",
-    icon: MdDashboard,
-    active: true,
+    href: "/seller/dashboard",
+    icon: <MdDashboard className="text-[20px]" aria-hidden="true" />,
+    exact: true,
   },
-  { label: "My Listings", href: "/seller/dashboard#listings", icon: MdInventory2 },
-  { label: "Orders", href: "/seller/dashboard#orders", icon: MdReceiptLong },
   {
-    label: "Earnings",
-    href: "/seller/dashboard#earnings",
-    icon: MdAccountBalanceWallet,
+    label: "Order list",
+    href: "/seller/dashboard/order-list",
+    icon: <MdReceiptLong className="text-[20px]" aria-hidden="true" />,
   },
-  { label: "Storefront", href: "/", icon: MdStorefront },
+  {
+    label: "Listing",
+    href: "/seller/dashboard/listing",
+    icon: <MdInventory2 className="text-[20px]" aria-hidden="true" />,
+  },
+  {
+    label: "Process orders",
+    href: "/seller/dashboard/process-orders",
+    icon: <MdPendingActions className="text-[20px]" aria-hidden="true" />,
+  },
 ];
 
 export default async function SellerLayout({
@@ -95,25 +102,12 @@ export default async function SellerLayout({
         </div>
 
         <nav aria-label="Seller dashboard" className="mt-6 flex flex-col gap-1.5">
-          {sellerNav.map((link) => {
-            const Icon = link.icon;
-
-            return (
-              <Link
-                key={link.label}
-                href={link.href}
-                aria-current={link.active ? "page" : undefined}
-                className={`inline-flex items-center gap-2.5 rounded px-3 py-2.5 font-label text-label-lg transition-colors duration-state-change ${
-                  link.active
-                    ? "bg-light-primary text-light-on-primary"
-                    : "text-light-secondary-container hover:bg-white/10 hover:text-light-on-secondary"
-                }`}
-              >
-                <Icon className="text-[20px]" aria-hidden="true" />
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
+          <DashboardNavLinks
+            items={sellerNav}
+            linkClassName="inline-flex items-center gap-2.5 rounded px-3 py-2.5 font-label text-label-lg transition-colors duration-state-change"
+            activeClassName="bg-light-primary text-light-on-primary"
+            inactiveClassName="text-light-secondary-container hover:bg-white/10 hover:text-light-on-secondary"
+          />
         </nav>
 
         <div className="mt-auto flex flex-col gap-4 pt-8">
@@ -199,25 +193,12 @@ export default async function SellerLayout({
             aria-label="Seller dashboard mobile"
             className="no-scrollbar flex gap-2 overflow-x-auto border-t border-light-outline-variant px-4 py-2.5 sm:px-6"
           >
-            {sellerNav.map((link) => {
-              const Icon = link.icon;
-
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  aria-current={link.active ? "page" : undefined}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-lg transition-colors duration-state-change ${
-                    link.active
-                      ? "bg-light-primary text-light-on-primary"
-                      : "bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary"
-                  }`}
-                >
-                  <Icon className="text-[16px]" aria-hidden="true" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
+            <DashboardNavLinks
+              items={sellerNav}
+              linkClassName="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-lg transition-colors duration-state-change"
+              activeClassName="bg-light-primary text-light-on-primary"
+              inactiveClassName="bg-light-surface-container-low text-light-on-surface-variant hover:text-light-primary"
+            />
           </nav>
         </header>
 

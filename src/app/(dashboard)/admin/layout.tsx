@@ -2,31 +2,56 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import {
+  MdAccountBalanceWallet,
   MdAdminPanelSettings,
+  MdCategory,
   MdDashboard,
-  MdFlag,
   MdListAlt,
+  MdLocalShipping,
   MdPeopleOutline,
   MdStoreMallDirectory,
 } from "react-icons/md";
+import DashboardNavLinks from "@/components/dashboard/DashboardNavLinks";
 import SignOutButton from "@/components/SignOutButton";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 
 const adminNav = [
   {
     label: "Overview",
-    href: "/admin/dashboard#overview",
-    icon: MdDashboard,
-    active: true,
+    href: "/admin/dashboard",
+    icon: <MdDashboard className="text-[20px]" aria-hidden="true" />,
+    exact: true,
   },
-  { label: "Users", href: "/admin/dashboard#users", icon: MdPeopleOutline },
   {
-    label: "Seller queue",
-    href: "/admin/dashboard#seller-queue",
-    icon: MdStoreMallDirectory,
+    label: "User management",
+    href: "/admin/dashboard/user-management",
+    icon: <MdPeopleOutline className="text-[20px]" aria-hidden="true" />,
   },
-  { label: "Listings", href: "/admin/dashboard#listings", icon: MdListAlt },
-  { label: "Reports", href: "/admin/dashboard#reports", icon: MdFlag },
+  {
+    label: "Seller verification",
+    href: "/admin/dashboard/seller-verification",
+    icon: <MdStoreMallDirectory className="text-[20px]" aria-hidden="true" />,
+  },
+  {
+    label: "Listing moderation",
+    href: "/admin/dashboard/listing-moderation",
+    icon: <MdListAlt className="text-[20px]" aria-hidden="true" />,
+  },
+  {
+    label: "Category",
+    href: "/admin/dashboard/category",
+    icon: <MdCategory className="text-[20px]" aria-hidden="true" />,
+  },
+  {
+    label: "Order monitoring",
+    href: "/admin/dashboard/order-monitoring",
+    icon: <MdLocalShipping className="text-[20px]" aria-hidden="true" />,
+  },
+  {
+    label: "Transaction monitoring",
+    href: "/admin/dashboard/transaction-monitoring",
+    icon: <MdAccountBalanceWallet className="text-[20px]" aria-hidden="true" />,
+  },
 ];
 
 export default async function AdminLayout({
@@ -75,25 +100,12 @@ export default async function AdminLayout({
           aria-label="Admin dashboard"
           className="mt-2.5 flex flex-col gap-1.5"
         >
-          {adminNav.map((link) => {
-            const Icon = link.icon;
-
-            return (
-              <Link
-                key={link.label}
-                href={link.href}
-                aria-current={link.active ? "page" : undefined}
-                className={`inline-flex items-center gap-2.5 rounded px-3 py-2.5 font-label text-label-lg transition-colors duration-state-change ${
-                  link.active
-                    ? "bg-light-primary text-light-on-primary"
-                    : "text-light-secondary-container hover:bg-white/10 hover:text-light-on-secondary"
-                }`}
-              >
-                <Icon className="text-[20px]" aria-hidden="true" />
-                <span>{link.label}</span>
-              </Link>
-            );
-          })}
+          <DashboardNavLinks
+            items={adminNav}
+            linkClassName="inline-flex items-center gap-2.5 rounded px-3 py-2.5 font-label text-label-lg transition-colors duration-state-change"
+            activeClassName="bg-light-primary text-light-on-primary"
+            inactiveClassName="text-light-secondary-container hover:bg-white/10 hover:text-light-on-secondary"
+          />
         </nav>
 
         <div className="mt-auto flex flex-col gap-4 pt-8">
@@ -170,25 +182,12 @@ export default async function AdminLayout({
             aria-label="Admin dashboard mobile"
             className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-white/10 px-4 py-2.5 sm:px-6"
           >
-            {adminNav.map((link) => {
-              const Icon = link.icon;
-
-              return (
-                <Link
-                  key={link.label}
-                  href={link.href}
-                  aria-current={link.active ? "page" : undefined}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-md transition-colors duration-state-change ${
-                    link.active
-                      ? "bg-light-primary text-light-on-primary"
-                      : "bg-white/10 text-light-secondary-container hover:bg-white/15 hover:text-light-on-secondary"
-                  }`}
-                >
-                  <Icon className="text-[16px]" aria-hidden="true" />
-                  <span>{link.label}</span>
-                </Link>
-              );
-            })}
+            <DashboardNavLinks
+              items={adminNav}
+              linkClassName="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 font-label text-label-md transition-colors duration-state-change"
+              activeClassName="bg-light-primary text-light-on-primary"
+              inactiveClassName="bg-white/10 text-light-secondary-container hover:bg-white/15 hover:text-light-on-secondary"
+            />
           </nav>
         </header>
 
