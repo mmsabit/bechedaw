@@ -107,7 +107,7 @@ export default function AccountMenu({ compact = false }: AccountMenuProps) {
         >
           <Link
             role="menuitem"
-            href="/profile"
+            href="/my_profile"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2 rounded px-3 py-2 font-label text-label-lg text-light-on-surface hover:bg-light-surface-container-low"
           >

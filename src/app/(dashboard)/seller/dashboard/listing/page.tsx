@@ -13,13 +13,18 @@ type SellerListingPageProps = {
   searchParams: Promise<{ edit?: string }>;
 };
 
-async function getListingsAndCategories(): Promise<{
+async function getListingsAndCategories(
+  sellerId: string,
+): Promise<{
   listings: ProductListing[];
   categories: CategoryRecord[];
 }> {
   const baseUri = getServerUri();
   const [listingsResponse, categoriesResponse] = await Promise.all([
-    fetch(`${baseUri}/listing`, { cache: "no-store" }),
+    fetch(
+      `${baseUri}/listing/seller/${encodeURIComponent(sellerId)}`,
+      { cache: "no-store" },
+    ),
     fetch(`${baseUri}/category`, { cache: "no-store" }),
   ]);
 
@@ -68,7 +73,7 @@ export default async function SellerListingPage({
   let loadError: string | null = null;
 
   try {
-    const data = await getListingsAndCategories();
+    const data = await getListingsAndCategories(seller.id);
     listings = data.listings;
     categories = data.categories;
   } catch (error) {
@@ -92,23 +97,9 @@ export default async function SellerListingPage({
     );
   }
 
-  const sellerListings = listings.filter((listing) => {
-    const sellerId =
-      typeof listing.seller === "string"
-        ? listing.seller
-        : listing.seller?.id;
-    const sellerEmail =
-      typeof listing.seller === "string" ? undefined : listing.seller?.email;
-
-    return (
-      sellerId === seller.id ||
-      (Boolean(seller.email) && sellerEmail === seller.email)
-    );
-  });
-
   return (
     <ListingManager
-      initialListings={sellerListings}
+      initialListings={listings}
       categories={categories}
       seller={seller}
       initialEditId={edit}
