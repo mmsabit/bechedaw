@@ -255,7 +255,7 @@ export default function CategoryManager({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[560px] text-left">
+          <table className="w-full min-w-140 text-left">
             <thead className="border-b border-light-outline-variant bg-light-background font-label text-label-sm uppercase tracking-wide text-light-on-surface-variant">
               <tr>
                 <th scope="col" className="px-5 py-3 font-label">
