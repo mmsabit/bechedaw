@@ -39,6 +39,7 @@ type ListingManagerProps = {
   initialListings: ProductListing[];
   categories: CategoryRecord[];
   seller: ProductSeller;
+  initialEditId?: string;
 };
 
 type ListingFormState = {
@@ -72,6 +73,7 @@ export default function ListingManager({
   initialListings,
   categories,
   seller,
+  initialEditId,
 }: ListingManagerProps) {
   const [listings, setListings] = useState<ProductListing[]>(() => {
     const seenIds = new Set<string>();
@@ -92,10 +94,31 @@ export default function ListingManager({
   const [formError, setFormError] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  const [editingListing, setEditingListing] = useState<ProductListing | null>(
-    null,
+  const initialEditingListing = initialEditId
+    ? initialListings.find((listing) => listing._id === initialEditId) ?? null
+    : null;
+  const [editingListing, setEditingListing] =
+    useState<ProductListing | null>(initialEditingListing);
+  const [editForm, setEditForm] = useState<ListingFormState>(() =>
+    initialEditingListing
+      ? {
+          title: initialEditingListing.title ?? "",
+          description: initialEditingListing.description ?? "",
+          category: initialEditingListing.category ?? "",
+          price:
+            initialEditingListing.price != null
+              ? String(initialEditingListing.price)
+              : "",
+          condition: initialEditingListing.condition ?? "Used",
+          images: initialEditingListing.images ?? "",
+          location: initialEditingListing.location ?? "",
+          stock:
+            initialEditingListing.stock != null
+              ? String(initialEditingListing.stock)
+              : "0",
+        }
+      : emptyForm,
   );
-  const [editForm, setEditForm] = useState<ListingFormState>(emptyForm);
   const [isUpdating, setIsUpdating] = useState(false);
   const [isEditUploading, setIsEditUploading] = useState(false);
   const [editError, setEditError] = useState<string | null>(null);

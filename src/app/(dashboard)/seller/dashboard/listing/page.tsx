@@ -9,6 +9,10 @@ export const metadata: Metadata = {
   title: "Listing",
 };
 
+type SellerListingPageProps = {
+  searchParams: Promise<{ edit?: string }>;
+};
+
 async function getListingsAndCategories(): Promise<{
   listings: ProductListing[];
   categories: CategoryRecord[];
@@ -46,8 +50,11 @@ async function getListingsAndCategories(): Promise<{
   };
 }
 
-export default async function SellerListingPage() {
+export default async function SellerListingPage({
+  searchParams,
+}: SellerListingPageProps) {
   const user = await requireDashboardRole("seller");
+  const { edit } = await searchParams;
 
   const seller: ProductSeller = {
     id: user.id,
@@ -104,6 +111,7 @@ export default async function SellerListingPage() {
       initialListings={sellerListings}
       categories={categories}
       seller={seller}
+      initialEditId={edit}
     />
   );
 }

@@ -33,14 +33,15 @@ const adminNav = [
     icon: <MdStoreMallDirectory className="text-[20px]" aria-hidden="true" />,
   },
   {
-    label: "Listing moderation",
-    href: "/admin/dashboard/listing-moderation",
+    label: "Listing verification",
+    href: "/admin/dashboard/category/listing-verification",
     icon: <MdListAlt className="text-[20px]" aria-hidden="true" />,
   },
   {
     label: "Category",
     href: "/admin/dashboard/category",
     icon: <MdCategory className="text-[20px]" aria-hidden="true" />,
+    exact: true,
   },
   {
     label: "Order monitoring",

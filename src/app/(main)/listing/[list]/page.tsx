@@ -1,14 +1,25 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Image from "next/image";
 import Link from "next/link";
 import {
   MdArrowBack,
   MdCategory,
+  MdCheckCircle,
+  MdClose,
+  MdDelete,
+  MdEdit,
   MdInventory2,
   MdLocationOn,
+  MdShoppingCart,
   MdStorefront,
 } from "react-icons/md";
-import { getListing } from "@/app/(dashboard)/seller/dashboard/listing/actions";
+import {
+  deleteListing,
+  getListing,
+  moderateListing,
+} from "@/app/(dashboard)/seller/dashboard/listing/actions";
+import { auth } from "@/lib/auth";
 import type { CategoryRecord } from "@/lib/category";
 import {
   LISTING_STATUS_STYLES,
@@ -95,12 +106,22 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
   }
 
   const listing: ProductListing = result.listing;
+  const session = await auth.api.getSession({ headers: await headers() });
+  const role = session?.user.role;
   const categoryName =
     (await fetchCategoryName(listing.category)) ?? listing.category;
   const seller =
     typeof listing.seller === "string"
       ? { name: "Seller", email: "" }
       : listing.seller;
+  const sellerId =
+    typeof listing.seller === "string"
+      ? listing.seller
+      : listing.seller?.id;
+  const isOwnListing =
+    role === "seller" &&
+    Boolean(session?.user.id) &&
+    sellerId === session?.user.id;
 
   return (
     <div className="mx-auto flex w-full max-w-295 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
@@ -221,6 +242,75 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
               ) : null}
             </div>
           </div>
+
+          {role === "buyer" ? (
+            <button
+              type="button"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary/90"
+            >
+              <MdShoppingCart className="text-[20px]" aria-hidden="true" />
+              <span>Order now</span>
+            </button>
+          ) : null}
+
+          {isOwnListing ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Link
+                href={`/seller/dashboard/listing?edit=${encodeURIComponent(listing._id)}`}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary/90"
+              >
+                <MdEdit className="text-[20px]" aria-hidden="true" />
+                <span>Edit listing</span>
+              </Link>
+              <form
+                action={async () => {
+                  "use server";
+                  await deleteListing(listing._id);
+                }}
+              >
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-error/30 bg-error/10 px-5 py-3 font-label text-label-lg text-error transition-colors duration-state-change hover:bg-error/15"
+                >
+                  <MdDelete className="text-[20px]" aria-hidden="true" />
+                  <span>Delete listing</span>
+                </button>
+              </form>
+            </div>
+          ) : null}
+
+          {role === "admin" ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <form
+                action={async () => {
+                  "use server";
+                  await moderateListing(listing._id, "ACTIVE");
+                }}
+              >
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary/90"
+                >
+                  <MdCheckCircle className="text-[20px]" aria-hidden="true" />
+                  <span>Approve</span>
+                </button>
+              </form>
+              <form
+                action={async () => {
+                  "use server";
+                  await moderateListing(listing._id, "REJECTED");
+                }}
+              >
+                <button
+                  type="submit"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-error/30 bg-error/10 px-5 py-3 font-label text-label-lg text-error transition-colors duration-state-change hover:bg-error/15"
+                >
+                  <MdClose className="text-[20px]" aria-hidden="true" />
+                  <span>Reject</span>
+                </button>
+              </form>
+            </div>
+          ) : null}
         </div>
       </article>
     </div>

@@ -348,13 +348,41 @@ export async function updateListing(
 export async function deleteListing(
   listingId: string,
 ): Promise<DeleteListingResult> {
-  await requireDashboardRole("seller");
+  const user = await requireDashboardRole("seller");
 
   if (!listingId) {
     return { ok: false, message: "Listing ID is required." };
   }
 
   try {
+    const listingResponse = await fetch(
+      `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
+      { cache: "no-store" },
+    );
+
+    if (!listingResponse.ok) {
+      return {
+        ok: false,
+        message: await getErrorMessage(
+          listingResponse,
+          `Unable to load listing (${listingResponse.status}).`,
+        ),
+      };
+    }
+
+    const listing = (await listingResponse.json()) as Partial<ProductListing>;
+    const sellerId =
+      typeof listing.seller === "string"
+        ? listing.seller
+        : listing.seller?.id;
+
+    if (sellerId !== user.id) {
+      return {
+        ok: false,
+        message: "You can only delete your own listings.",
+      };
+    }
+
     const response = await fetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       {
@@ -374,6 +402,7 @@ export async function deleteListing(
     }
 
     revalidatePath("/seller/dashboard/listing");
+    revalidatePath(`/listing/${listingId}`);
 
     return { ok: true };
   } catch (error) {
@@ -383,6 +412,66 @@ export async function deleteListing(
         error instanceof Error
           ? error.message
           : "Unable to delete listing. Please try again.",
+    };
+  }
+}
+
+export async function moderateListing(
+  listingId: string,
+  status: "ACTIVE" | "REJECTED",
+): Promise<GetListingResult> {
+  await requireDashboardRole("admin");
+
+  if (!listingId) {
+    return { ok: false, message: "Listing ID is required." };
+  }
+
+  try {
+    const response = await fetch(
+      `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status }),
+        cache: "no-store",
+      },
+    );
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await getErrorMessage(
+          response,
+          `Unable to update listing (${response.status}).`,
+        ),
+      };
+    }
+
+    const body = (await response.json().catch(() => ({}))) as
+      | Partial<ProductListing>
+      | { data?: Partial<ProductListing>; listing?: Partial<ProductListing> };
+    const raw =
+      "listing" in body && body.listing
+        ? body.listing
+        : "data" in body && body.data
+          ? body.data
+          : (body as Partial<ProductListing>);
+
+    revalidatePath("/seller/dashboard/listing");
+    revalidatePath("/admin/dashboard/category/listing-verification");
+    revalidatePath(`/listing/${listingId}`);
+
+    return {
+      ok: true,
+      listing: normalizeListing(raw, { _id: listingId, status }),
+    };
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to update listing. Please try again.",
     };
   }
 }
