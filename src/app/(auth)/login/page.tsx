@@ -10,6 +10,7 @@ import {
   MdArrowForward,
   MdLock,
   MdMail,
+  MdSync,
   MdVerifiedUser,
   MdVisibility,
   MdVisibilityOff,
@@ -18,6 +19,7 @@ import { Bounce, toast } from "react-toastify";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const [isSigningIn, setIsSigningIn] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,15 +48,45 @@ export default function LoginPage() {
       return;
     }
 
-    const { data, error } = await authClient.signIn.email({
-      email: email.trim(),
-      password,
-      callbackURL: "/dashboard",
-      rememberMe: formData.get("rememberMe") === "on",
-    });
+    setIsSigningIn(true);
 
-    if (data) {
-      toast.success("Sign in successful", {
+    try {
+      const { data, error } = await authClient.signIn.email({
+        email: email.trim(),
+        password,
+        callbackURL: "/dashboard",
+        rememberMe: formData.get("rememberMe") === "on",
+      });
+
+      if (data) {
+        toast.success("Sign in successful", {
+          position: "bottom-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          transition: Bounce,
+        });
+      }
+
+      if (error) {
+        toast.error(error.message, {
+          position: "bottom-right",
+          autoClose: 5000,
+          hideProgressBar: false,
+          closeOnClick: false,
+          pauseOnHover: true,
+          draggable: true,
+          progress: undefined,
+          theme: "light",
+          transition: Bounce,
+        });
+      }
+    } catch {
+      toast.error("Unable to sign in. Please try again.", {
         position: "bottom-right",
         autoClose: 5000,
         hideProgressBar: false,
@@ -65,20 +97,8 @@ export default function LoginPage() {
         theme: "light",
         transition: Bounce,
       });
-    }
-
-    if (error) {
-      toast.error(error.message, {
-        position: "bottom-right",
-        autoClose: 5000,
-        hideProgressBar: false,
-        closeOnClick: false,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-        transition: Bounce,
-      });
+    } finally {
+      setIsSigningIn(false);
     }
   }
 
@@ -239,13 +259,27 @@ export default function LoginPage() {
 
               <button
                 type="submit"
-                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/50"
+                disabled={isSigningIn}
+                aria-busy={isSigningIn}
+                className="group inline-flex h-12 w-full items-center justify-center gap-2 rounded bg-light-primary px-5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/50 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <span>Sign In</span>
-                <MdArrowForward
-                  className="text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
+                {isSigningIn ? (
+                  <>
+                    <MdSync
+                      className="animate-spin text-[18px]"
+                      aria-hidden="true"
+                    />
+                    <span>Signing In...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <MdArrowForward
+                      className="text-[18px] transition-transform duration-state-change group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
+                  </>
+                )}
               </button>
             </form>
 
