@@ -34,7 +34,7 @@ const adminNav = [
   },
   {
     label: "Listing verification",
-    href: "/admin/dashboard/category/listing-verification",
+    href: "/admin/dashboard/listing-verification",
     icon: <MdListAlt className="text-[20px]" aria-hidden="true" />,
   },
   {
