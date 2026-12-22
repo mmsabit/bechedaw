@@ -17,6 +17,24 @@ type CreateListingResult =
   | { ok: true; listing: ProductListing }
   | { ok: false; message: string };
 
+type GetListingResult =
+  | { ok: true; listing: ProductListing }
+  | { ok: false; message: string };
+
+type DeleteListingResult = { ok: true } | { ok: false; message: string };
+
+export type UpdateListingInput = Pick<
+  ProductListing,
+  | "title"
+  | "description"
+  | "category"
+  | "price"
+  | "condition"
+  | "images"
+  | "location"
+  | "stock"
+>;
+
 const VALID_STATUSES: ListingStatus[] = [
   "ACTIVE",
   "SOLD",
@@ -24,6 +42,32 @@ const VALID_STATUSES: ListingStatus[] = [
   "REJECTED",
   "EXPIRED",
 ];
+
+function normalizeListing(
+  raw: Partial<ProductListing>,
+  fallback: Partial<ProductListing> = {},
+): ProductListing {
+  const merged = { ...fallback, ...raw };
+  const status =
+    merged.status && VALID_STATUSES.includes(merged.status)
+      ? merged.status
+      : fallback.status ?? DEFAULT_LISTING_STATUS;
+
+  return {
+    title: String(merged.title ?? ""),
+    description: String(merged.description ?? ""),
+    category: String(merged.category ?? ""),
+    price: Number(merged.price ?? 0),
+    condition: (merged.condition ?? "Used") as ProductCondition,
+    images: String(merged.images ?? ""),
+    seller:
+      merged.seller ?? fallback.seller ?? { id: "", name: "", email: "" },
+    location: String(merged.location ?? ""),
+    status,
+    stock: Number(merged.stock ?? 0),
+    _id: merged._id != null ? String(merged._id) : "",
+  };
+}
 
 function readField(formData: FormData, key: string) {
   const value = formData.get(key);
@@ -142,6 +186,203 @@ export async function createListing(
         error instanceof Error
           ? error.message
           : "Unable to create listing. Please try again.",
+    };
+  }
+}
+
+export async function getListing(
+  listingId: string,
+): Promise<GetListingResult> {
+  if (!listingId) {
+    return { ok: false, message: "Listing ID is required." };
+  }
+
+  try {
+    const response = await fetch(
+      `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
+      { cache: "no-store" },
+    );
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await getErrorMessage(
+          response,
+          `Unable to load listing (${response.status}).`,
+        ),
+      };
+    }
+
+    const body = (await response.json()) as
+      | Partial<ProductListing>
+      | { data?: Partial<ProductListing>; listing?: Partial<ProductListing> };
+    const raw =
+      "listing" in body && body.listing
+        ? body.listing
+        : "data" in body && body.data
+          ? body.data
+          : (body as Partial<ProductListing>);
+
+    return { ok: true, listing: normalizeListing(raw) };
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to load listing. Please try again.",
+    };
+  }
+}
+
+export async function updateListing(
+  listingId: string,
+  input: UpdateListingInput,
+): Promise<CreateListingResult> {
+  const user = await requireDashboardRole("seller");
+
+  if (!listingId) {
+    return { ok: false, message: "Listing ID is required." };
+  }
+
+  const title = input.title.trim();
+  const description = input.description.trim();
+  const images = input.images.trim();
+  const location = input.location.trim();
+  const category = input.category.trim();
+  const price = Number(input.price);
+  const stock = Number(input.stock);
+  const condition = input.condition;
+
+  if (!title || !description || !category || !images || !location) {
+    return {
+      ok: false,
+      message:
+        "Title, description, category, image, location, price and stock are required.",
+    };
+  }
+
+  if (!Number.isFinite(price) || price < 0) {
+    return { ok: false, message: "Price must be a valid positive number." };
+  }
+
+  if (!Number.isInteger(stock) || stock < 0) {
+    return { ok: false, message: "Stock must be a valid whole number." };
+  }
+
+  if (!PRODUCT_CONDITIONS.includes(condition)) {
+    return { ok: false, message: "Please select a valid product condition." };
+  }
+
+  const payload = {
+    title,
+    description,
+    category,
+    price,
+    condition,
+    images,
+    location,
+    stock,
+  };
+
+  try {
+    const response = await fetch(
+      `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        cache: "no-store",
+      },
+    );
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await getErrorMessage(
+          response,
+          `Unable to update listing (${response.status}).`,
+        ),
+      };
+    }
+
+    const body = (await response.json().catch(() => ({}))) as
+      | Partial<ProductListing>
+      | { data?: Partial<ProductListing>; listing?: Partial<ProductListing> };
+    const raw =
+      "listing" in body && body.listing
+        ? body.listing
+        : "data" in body && body.data
+          ? body.data
+          : (body as Partial<ProductListing>);
+
+    const seller: ProductSeller = {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      ...(user.image ? { avatar: user.image } : {}),
+    };
+
+    const listing = normalizeListing(raw, {
+      ...payload,
+      _id: listingId,
+      seller,
+      status: DEFAULT_LISTING_STATUS,
+    });
+
+    revalidatePath("/seller/dashboard/listing");
+    revalidatePath(`/listing/${listingId}`);
+
+    return { ok: true, listing };
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to update listing. Please try again.",
+    };
+  }
+}
+
+export async function deleteListing(
+  listingId: string,
+): Promise<DeleteListingResult> {
+  await requireDashboardRole("seller");
+
+  if (!listingId) {
+    return { ok: false, message: "Listing ID is required." };
+  }
+
+  try {
+    const response = await fetch(
+      `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
+      {
+        method: "DELETE",
+        cache: "no-store",
+      },
+    );
+
+    if (!response.ok) {
+      return {
+        ok: false,
+        message: await getErrorMessage(
+          response,
+          `Unable to delete listing (${response.status}).`,
+        ),
+      };
+    }
+
+    revalidatePath("/seller/dashboard/listing");
+
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      message:
+        error instanceof Error
+          ? error.message
+          : "Unable to delete listing. Please try again.",
     };
   }
 }
