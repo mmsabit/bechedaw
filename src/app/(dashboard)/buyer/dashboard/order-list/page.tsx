@@ -354,12 +354,13 @@ export default async function BuyerOrderListPage() {
 
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span
-                          className="truncate font-mono text-label-md text-light-outline"
+                        <Link
+                          href={`/buyer/dashboard/order-list/${encodeURIComponent(String(order._id))}`}
+                          className="truncate font-mono text-label-md text-light-outline transition-colors duration-state-change hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
                           title={order._id}
                         >
                           {formatOrderId(order._id)}
-                        </span>
+                        </Link>
                         <span
                           className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 font-label text-label-sm ${status.className}`}
                         >
@@ -429,6 +430,16 @@ export default async function BuyerOrderListPage() {
                       </p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/buyer/dashboard/order-list/${encodeURIComponent(String(order._id))}`}
+                        className="inline-flex items-center gap-1.5 rounded bg-light-primary px-3 py-1.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+                      >
+                        <span>Order details</span>
+                        <MdArrowForward
+                          className="text-[16px]"
+                          aria-hidden="true"
+                        />
+                      </Link>
                       <Link
                         href={`/listing/${encodeURIComponent(order.listingId)}`}
                         className="inline-flex items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"

@@ -369,19 +369,32 @@ export default function SellerOrderListManager({
                   return (
                     <tr key={order._id}>
                       <td className="whitespace-nowrap px-5 py-3.5 align-top">
-                        <p
-                          className="font-mono text-label-md text-light-on-surface-variant"
-                          title={order._id}
-                        >
-                          {formatOrderId(order._id)}
-                        </p>
-                        <p className="mt-1 inline-flex items-center gap-1.5 font-body text-label-sm text-light-outline">
-                          <MdPayment
-                            className="text-[14px]"
-                            aria-hidden="true"
-                          />
-                          <span>{paymentLabel}</span>
-                        </p>
+                        <div className="flex flex-col items-start gap-1">
+                          <Link
+                            href={`/seller/dashboard/order-list/${encodeURIComponent(String(order._id))}`}
+                            className="font-mono text-label-md text-light-on-surface-variant transition-colors duration-state-change hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+                            title={order._id}
+                          >
+                            {formatOrderId(order._id)}
+                          </Link>
+                          <p className="inline-flex items-center gap-1.5 font-body text-label-sm text-light-outline">
+                            <MdPayment
+                              className="text-[14px]"
+                              aria-hidden="true"
+                            />
+                            <span>{paymentLabel}</span>
+                          </p>
+                          <Link
+                            href={`/seller/dashboard/order-list/${encodeURIComponent(String(order._id))}`}
+                            className="inline-flex items-center gap-1 font-label text-label-sm text-light-primary transition-colors duration-state-change hover:text-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+                          >
+                            <span>View details</span>
+                            <MdArrowForward
+                              className="text-[14px]"
+                              aria-hidden="true"
+                            />
+                          </Link>
+                        </div>
                       </td>
 
                       <td className="px-5 py-3.5 align-top">
