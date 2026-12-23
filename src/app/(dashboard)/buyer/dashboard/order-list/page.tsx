@@ -13,6 +13,7 @@ import {
   MdPendingActions,
   MdReceiptLong,
 } from "react-icons/md";
+import BuyerOrderCancelButton from "@/components/dashboard/BuyerOrderCancelButton";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 import { formatPrice } from "@/lib/listing";
@@ -427,13 +428,21 @@ export default async function BuyerOrderListPage() {
                         {formatPrice(subtotal)}
                       </p>
                     </div>
-                    <Link
-                      href={`/listing/${encodeURIComponent(order.listingId)}`}
-                      className="inline-flex items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
-                    >
-                      <span>View item</span>
-                      <MdArrowForward className="text-[16px]" aria-hidden="true" />
-                    </Link>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <Link
+                        href={`/listing/${encodeURIComponent(order.listingId)}`}
+                        className="inline-flex items-center gap-1.5 rounded border border-light-outline-variant bg-light-surface px-3 py-1.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change hover:border-light-primary hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+                      >
+                        <span>View item</span>
+                        <MdArrowForward
+                          className="text-[16px]"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                      {order.order_status === "PENDING" ? (
+                        <BuyerOrderCancelButton orderId={String(order._id)} />
+                      ) : null}
+                    </div>
                   </div>
                 </li>
               );
