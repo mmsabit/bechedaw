@@ -25,7 +25,6 @@ async function getActiveListings(): Promise<ProductListing[]> {
   }
 
   const data = (await response.json()) as unknown;
-
   if (!Array.isArray(data)) {
     throw new Error("Unexpected listing response from server.");
   }

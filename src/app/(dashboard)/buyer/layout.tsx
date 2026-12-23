@@ -6,7 +6,6 @@ import {
   MdDashboard,
   MdFavoriteBorder,
   MdLocalShipping,
-  MdReceiptLong,
   MdVerifiedUser,
 } from "react-icons/md";
 import DashboardNavLinks from "@/components/dashboard/DashboardNavLinks";
@@ -26,14 +25,9 @@ const buyerNav = [
     icon: <MdFavoriteBorder className="text-[20px]" aria-hidden="true" />,
   },
   {
-    label: "Order tracking",
-    href: "/buyer/dashboard/order-tracking",
+    label: "My Order",
+    href: "/buyer/dashboard/order-list",
     icon: <MdLocalShipping className="text-[20px]" aria-hidden="true" />,
-  },
-  {
-    label: "Order details",
-    href: "/buyer/dashboard/order-details",
-    icon: <MdReceiptLong className="text-[20px]" aria-hidden="true" />,
   },
 ];
 

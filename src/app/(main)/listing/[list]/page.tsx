@@ -11,7 +11,6 @@ import {
   MdEdit,
   MdInventory2,
   MdLocationOn,
-  MdShoppingCart,
   MdStorefront,
 } from "react-icons/md";
 import {
@@ -27,6 +26,7 @@ import {
   type ProductListing,
 } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import OrderButton from "@/components/listing/OrderButton";
 
 type ListingPageProps = {
   params: Promise<{ list: string }>;
@@ -244,13 +244,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
           </div>
 
           {role === "buyer" || (role === "seller" && !isOwnListing) ? (
-            <button
-              type="button"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary/90"
-            >
-              <MdShoppingCart className="text-[20px]" aria-hidden="true" />
-              <span>Order now</span>
-            </button>
+            <OrderButton listing={listing} />
           ) : isOwnListing ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Link

@@ -37,9 +37,15 @@ export default async function FeaturedListings() {
           </Link>
         </div>
         <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {listings.slice(0, 4).map((listing) => (
-            <ProductCard key={listing._id} listing={listing} />
-          ))}
+          {listings.length > 0 ? (
+            listings.slice(0, 4).map((listing) => (
+              <ProductCard key={listing._id} listing={listing} />
+            ))
+          ) : (
+            <p className="col-span-full rounded border border-light-outline-variant bg-light-surface p-6 text-center font-body text-body-md text-light-on-surface-variant">
+              No active listings are available right now.
+            </p>
+          )}
         </div>
       </div>
     </section>
