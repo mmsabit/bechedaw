@@ -39,6 +39,7 @@ type ListingManagerProps = {
   initialListings: ProductListing[];
   categories: CategoryRecord[];
   seller: ProductSeller;
+  isSellerApproved: boolean;
   initialEditId?: string;
 };
 
@@ -73,6 +74,7 @@ export default function ListingManager({
   initialListings,
   categories,
   seller,
+  isSellerApproved,
   initialEditId,
 }: ListingManagerProps) {
   const [listings, setListings] = useState<ProductListing[]>(() => {
@@ -200,6 +202,11 @@ export default function ListingManager({
   ];
 
   function openModal() {
+    if (!isSellerApproved) {
+      toast.error("Your seller account must be approved before adding listings.");
+      return;
+    }
+
     setForm(emptyForm);
     setFormError(null);
     setUploadError(null);
@@ -647,7 +654,13 @@ export default function ListingManager({
           <button
             type="button"
             onClick={openModal}
-            className="inline-flex w-fit items-center gap-2 rounded bg-light-primary px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40"
+            disabled={!isSellerApproved}
+            className="inline-flex w-fit items-center gap-2 rounded bg-light-primary px-4 py-2.5 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary/40 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-light-primary"
+            title={
+              isSellerApproved
+                ? "Add a new listing"
+                : "Your seller account is awaiting approval"
+            }
           >
             <MdAdd className="text-[18px]" aria-hidden="true" />
             <span>Add listing</span>

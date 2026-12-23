@@ -11,10 +11,7 @@ import HeaderButton from "./HeaderButton";
 
 const navLinks = [
   { href: "/", label: "Home" },
-  { href: "/#featured", label: "Browse Listings" },
-  { href: "/#categories", label: "Categories" },
-  { href: "/#why-bechedaw", label: "About Us" },
-  { href: "/#footer", label: "Contact" },
+  { href: "/listing", label: "Browse Listings" },
 ];
 
 export default function SiteHeader() {
@@ -36,7 +33,7 @@ export default function SiteHeader() {
             className="flex items-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded"
           >
             <Image
-              src="/images/image_1.png"
+              src="/images/Bechedaw.com_Logo.png"
               alt="Bechedaw.com — Community Marketplace"
               width={1536}
               height={1024}
@@ -65,7 +62,7 @@ export default function SiteHeader() {
 
           <form
             id="nav-search-form"
-            action="/#featured"
+            action="/listing"
             className="hidden md:flex items-center flex-1 max-w-md bg-light-background border border-light-outline-variant rounded p-1 focus-within:border-light-primary focus-within:bg-light-surface transition-colors duration-state-change"
           >
             <MdSearch
@@ -77,6 +74,7 @@ export default function SiteHeader() {
             </label>
             <input
               id="nav-search-input"
+              name="q"
               type="search"
               placeholder="What are you looking for?"
               className="w-full bg-transparent border-0 py-1.5 px-1 text-body-md text-light-on-surface placeholder:text-light-outline focus:ring-0"
@@ -136,7 +134,7 @@ export default function SiteHeader() {
           className="xl:hidden border-t border-light-outline-variant py-4 flex flex-col gap-4"
         >
           <form
-            action="/#featured"
+            action="/listing"
             className="md:hidden flex items-center bg-light-background border border-light-outline-variant rounded p-1"
           >
             <MdSearch
@@ -144,6 +142,7 @@ export default function SiteHeader() {
               aria-hidden="true"
             />
             <input
+              name="q"
               type="search"
               placeholder="What are you looking for?"
               aria-label="What are you looking for?"

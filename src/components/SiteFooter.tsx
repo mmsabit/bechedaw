@@ -51,7 +51,7 @@ export default function SiteFooter() {
               className="inline-flex items-center bg-light-surface rounded px-3 py-1.5 w-fit focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <Image
-                src="/images/image_1.png"
+                src="/images/Bechedaw.com_Logo.png"
                 alt="Bechedaw.com — Community Marketplace"
                 width={1536}
                 height={1024}

@@ -102,6 +102,7 @@ export default async function SellerListingPage({
       initialListings={listings}
       categories={categories}
       seller={seller}
+      isSellerApproved={user.isApprovedseller === "approved"}
       initialEditId={edit}
     />
   );

@@ -83,7 +83,7 @@ export default async function SellerLayout({
           className="inline-flex w-fit items-center rounded bg-light-surface px-3 py-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
           <Image
-            src="/images/image_1.png"
+            src="/images/Bechedaw.com_Logo.png"
             alt="Bechedaw.com — Community Marketplace"
             width={1536}
             height={1024}
@@ -156,7 +156,7 @@ export default async function SellerLayout({
               className="rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
             >
               <Image
-                src="/images/image_1.png"
+                src="/images/Bechedaw.com_Logo.png"
                 alt="Bechedaw.com — Community Marketplace"
                 width={1536}
                 height={1024}

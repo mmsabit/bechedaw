@@ -94,6 +94,13 @@ export async function createListing(
 ): Promise<CreateListingResult> {
   const user = await requireDashboardRole("seller");
 
+  if (user.isApprovedseller !== "approved") {
+    return {
+      ok: false,
+      message: "Your seller account must be approved before adding listings.",
+    };
+  }
+
   const title = readField(formData, "title");
   const description = readField(formData, "description");
   const category = readField(formData, "category");

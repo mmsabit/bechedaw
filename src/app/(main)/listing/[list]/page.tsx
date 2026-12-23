@@ -243,7 +243,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
             </div>
           </div>
 
-          {role === "buyer" ? (
+          {role === "buyer" || (role === "seller" && !isOwnListing) ? (
             <button
               type="button"
               className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-5 py-3 font-label text-label-lg text-light-on-primary transition-colors duration-state-change hover:bg-light-primary/90"
@@ -251,9 +251,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
               <MdShoppingCart className="text-[20px]" aria-hidden="true" />
               <span>Order now</span>
             </button>
-          ) : null}
-
-          {isOwnListing ? (
+          ) : isOwnListing ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Link
                 href={`/seller/dashboard/listing?edit=${encodeURIComponent(listing._id)}`}
