@@ -15,6 +15,7 @@ import {
 } from "react-icons/md";
 import { toast } from "react-toastify";
 import { createOrder } from "@/app/(main)/listing/actions";
+import { initiateCardPayment } from "@/app/(main)/payment/actions";
 import { authClient } from "@/lib/auth-client";
 import { formatPrice, type ProductListing } from "@/lib/listing";
 import type { CreateOrderInput, PaymentMethod } from "@/lib/order";
@@ -49,6 +50,10 @@ export default function OrderButton({ listing }: OrderButtonProps) {
     useState<PaymentMethod>("CASH_ON_DELIVERY");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pendingCardOrderId, setPendingCardOrderId] = useState<string | null>(
+    null,
+  );
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const stock = Math.max(0, Number(listing.stock) || 0);
   const unitPrice = Math.max(0, Number(listing.price) || 0);
@@ -105,6 +110,8 @@ export default function OrderButton({ listing }: OrderButtonProps) {
     setAddress("");
     setPayment("CASH_ON_DELIVERY");
     setError(null);
+    setPendingCardOrderId(null);
+    setIsRedirecting(false);
     setIsOpen(true);
   }
 
@@ -170,40 +177,88 @@ export default function OrderButton({ listing }: OrderButtonProps) {
       return;
     }
 
-    const payload: CreateOrderInput = {
-      listingId: listing._id,
-      listingName: listing.title || "Untitled listing",
-      listingImage: listing.images || "",
-      seller: sellerInfo,
-      quantity: quantityNumber,
-      unitPrice,
-      subtotal: unitPrice * quantityNumber,
-      payment,
-      order_status: "PENDING",
-      deliveryDate,
-      customer: {
-        id: user.id,
-        name: user.name || "",
-        phone: trimmedPhone,
-        address: trimmedAddress,
-        note: "",
-      },
-    };
-
     setIsSubmitting(true);
 
-    const result = await createOrder(payload);
+    let orderId: string;
 
-    if (!result.ok) {
-      setIsSubmitting(false);
-      setError(result.message || "Unable to place order.");
-      toast.error(result.message || "Unable to place order.");
+    if (payment === "CARD" && pendingCardOrderId) {
+      orderId = pendingCardOrderId;
+    } else {
+      const payload: CreateOrderInput = {
+        listingId: listing._id,
+        listingName: listing.title || "Untitled listing",
+        listingImage: listing.images || "",
+        seller: sellerInfo,
+        quantity: quantityNumber,
+        unitPrice,
+        subtotal: unitPrice * quantityNumber,
+        payment,
+        order_status: "PENDING",
+        deliveryDate,
+        customer: {
+          id: user.id,
+          name: user.name || "",
+          phone: trimmedPhone,
+          address: trimmedAddress,
+          note: "",
+        },
+      };
+
+      const result = await createOrder(payload);
+
+      if (!result.ok) {
+        setIsSubmitting(false);
+        setError(result.message || "Unable to place order.");
+        toast.error(result.message || "Unable to place order.");
+        return;
+      }
+
+      if (payment === "CASH_ON_DELIVERY") {
+        setIsSubmitting(false);
+        setIsOpen(false);
+        toast.success("Order placed successfully.");
+        return;
+      }
+
+      orderId = result.order._id;
+      setPendingCardOrderId(orderId);
+    }
+
+    if (payment === "CARD") {
+      const paymentResult = await initiateCardPayment({
+        orderId,
+        phone: trimmedPhone,
+        address: trimmedAddress,
+      });
+
+      if (!paymentResult.ok) {
+        setIsSubmitting(false);
+        setError(
+          paymentResult.message ||
+            "Your order was placed, but we could not start card payment. Please try again.",
+        );
+        toast.error(
+          paymentResult.message ||
+            "Your order was placed, but we could not start card payment.",
+        );
+        return;
+      }
+
+      setIsRedirecting(true);
+      toast.info("Redirecting you to secure card payment...");
+
+      try {
+        window.location.assign(paymentResult.url);
+      } catch {
+        setIsRedirecting(false);
+        setIsSubmitting(false);
+        setError("Unable to open the payment gateway. Please try again.");
+        toast.error("Unable to open the payment gateway. Please try again.");
+      }
       return;
     }
 
     setIsSubmitting(false);
-    setIsOpen(false);
-    toast.success("Order placed successfully.");
   }
 
   return (
@@ -405,10 +460,12 @@ export default function OrderButton({ listing }: OrderButtonProps) {
                 <legend className={labelClass}>Payment method</legend>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   <label
-                    className={`flex cursor-pointer items-start gap-3 rounded border p-3 transition-colors duration-state-change ${
-                      payment === "CASH_ON_DELIVERY"
-                        ? "border-light-primary bg-light-primary-container/60"
-                        : "border-light-outline-variant bg-light-background"
+                    className={`flex items-start gap-3 rounded border p-3 transition-colors duration-state-change ${
+                      pendingCardOrderId
+                        ? "cursor-not-allowed border-light-outline-variant bg-light-background opacity-60"
+                        : payment === "CASH_ON_DELIVERY"
+                          ? "cursor-pointer border-light-primary bg-light-primary-container/60"
+                          : "cursor-pointer border-light-outline-variant bg-light-background"
                     }`}
                   >
                     <input
@@ -417,7 +474,7 @@ export default function OrderButton({ listing }: OrderButtonProps) {
                       value="CASH_ON_DELIVERY"
                       checked={payment === "CASH_ON_DELIVERY"}
                       onChange={() => setPayment("CASH_ON_DELIVERY")}
-                      disabled={isSubmitting}
+                      disabled={isSubmitting || Boolean(pendingCardOrderId)}
                       className="mt-1 accent-light-primary"
                     />
                     <span className="min-w-0">
@@ -434,30 +491,41 @@ export default function OrderButton({ listing }: OrderButtonProps) {
                     </span>
                   </label>
 
-                  <label className="flex cursor-not-allowed items-start gap-3 rounded border border-light-outline-variant bg-light-background p-3 opacity-60">
+                  <label
+                    className={`flex items-start gap-3 rounded border p-3 transition-colors duration-state-change ${
+                      payment === "CARD"
+                        ? "cursor-pointer border-light-primary bg-light-primary-container/60"
+                        : "cursor-pointer border-light-outline-variant bg-light-background"
+                    }`}
+                  >
                     <input
                       type="radio"
                       name="payment"
                       value="CARD"
                       checked={payment === "CARD"}
                       onChange={() => setPayment("CARD")}
-                      disabled
+                      disabled={isSubmitting}
                       className="mt-1 accent-light-primary"
                     />
                     <span className="min-w-0">
                       <span className="flex items-center gap-1.5 font-label text-label-lg text-light-on-surface">
                         <MdCreditCard
-                          className="text-[18px] text-light-outline"
+                          className="text-[18px] text-light-primary"
                           aria-hidden="true"
                         />
                         <span>Card payment</span>
                       </span>
                       <span className="mt-0.5 block font-body text-label-sm text-light-on-surface-variant">
-                        Stripe checkout coming soon.
+                        Pay securely online with SSLCommerz.
                       </span>
                     </span>
                   </label>
                 </div>
+                {pendingCardOrderId ? (
+                  <p className="font-body text-label-sm text-light-on-surface-variant">
+                    Order placed — complete your card payment to confirm it.
+                  </p>
+                ) : null}
               </fieldset>
 
               {error ? (
@@ -494,7 +562,19 @@ export default function OrderButton({ listing }: OrderButtonProps) {
                       aria-hidden="true"
                     />
                   )}
-                  <span>{isSubmitting ? "Placing order..." : "Place order"}</span>
+                  <span>
+                    {isRedirecting
+                      ? "Opening payment..."
+                      : isSubmitting
+                        ? payment === "CARD"
+                          ? pendingCardOrderId
+                            ? "Starting payment..."
+                            : "Placing order..."
+                          : "Placing order..."
+                        : payment === "CARD"
+                          ? "Continue to payment"
+                          : "Place order"}
+                  </span>
                 </button>
               </div>
             </form>
