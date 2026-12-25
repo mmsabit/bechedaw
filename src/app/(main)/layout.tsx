@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import AIShoppingAssistant from "@/components/home/AIShoppingAssistant";
 
 export default function MainLayout({ children }: { children: ReactNode }) {
   return (
@@ -10,6 +11,7 @@ export default function MainLayout({ children }: { children: ReactNode }) {
         {children}
       </main>
       <SiteFooter />
+      <AIShoppingAssistant />
     </div>
   );
 }

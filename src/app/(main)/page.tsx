@@ -1,4 +1,3 @@
-import AIShoppingAssistant from "@/components/home/AIShoppingAssistant";
 import BecomeSellerCTA from "@/components/home/BecomeSellerCTA";
 import FeaturedListings from "@/components/home/FeaturedListings";
 import HeroSection from "@/components/home/HeroSection";
@@ -15,7 +14,6 @@ export default function Home() {
       <FeaturedListings />
       <WhyBechedaw />
       <HowItWorks />
-      <AIShoppingAssistant />
       <Testimonials />
       <BecomeSellerCTA />
     </>
