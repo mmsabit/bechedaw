@@ -29,6 +29,7 @@ import {
   MdVisibilityOff,
 } from "react-icons/md";
 import { toast, Bounce } from "react-toastify";
+import { clientAuthHeaders } from "@/lib/client-token";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 const ALLOWED_AVATAR_TYPES = [
@@ -117,9 +118,11 @@ export default function SignupPage() {
         const uploadData = new FormData();
         uploadData.append("image", avatarFile);
 
+        const headers = await clientAuthHeaders();
         const response = await fetch("/api/upload", {
           method: "POST",
           body: uploadData,
+          headers,
         });
         const result = await response.json();
 

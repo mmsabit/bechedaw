@@ -9,6 +9,7 @@ import type {
   PaymentMethod,
 } from "@/lib/order";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type CreateOrderResult =
   | { ok: true; order: Order }
@@ -123,7 +124,7 @@ export async function createOrder(
   };
 
   try {
-    const response = await fetch(`${getServerUri()}/order`, {
+    const response = await serverApiFetch(`${getServerUri()}/order`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

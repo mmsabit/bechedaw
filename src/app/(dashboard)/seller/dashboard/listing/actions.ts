@@ -12,6 +12,7 @@ import {
   type ProductSeller,
 } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type CreateListingResult =
   | { ok: true; listing: ProductListing }
@@ -153,7 +154,7 @@ export async function createListing(
   };
 
   try {
-    const response = await fetch(`${getServerUri()}/listing`, {
+    const response = await serverApiFetch(`${getServerUri()}/listing`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -205,7 +206,7 @@ export async function getListing(
   }
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       { cache: "no-store" },
     );
@@ -293,7 +294,7 @@ export async function updateListing(
   };
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       {
         method: "PATCH",
@@ -362,7 +363,7 @@ export async function deleteListing(
   }
 
   try {
-    const listingResponse = await fetch(
+    const listingResponse = await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       { cache: "no-store" },
     );
@@ -390,7 +391,7 @@ export async function deleteListing(
       };
     }
 
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       {
         method: "DELETE",
@@ -434,7 +435,7 @@ export async function moderateListing(
   }
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       {
         method: "PATCH",

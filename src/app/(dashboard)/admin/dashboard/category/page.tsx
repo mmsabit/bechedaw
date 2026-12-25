@@ -3,13 +3,14 @@ import CategoryManager from "@/components/dashboard/CategoryManager";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 import type { CategoryRecord } from "@/lib/category";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Category",
 };
 
 async function getCategories(): Promise<CategoryRecord[]> {
-  const response = await fetch(`${getServerUri()}/category`, {
+  const response = await serverApiFetch(`${getServerUri()}/category`, {
     cache: "no-store",
   });
 

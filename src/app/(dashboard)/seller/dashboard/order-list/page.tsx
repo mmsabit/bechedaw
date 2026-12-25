@@ -4,13 +4,14 @@ import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 import type { Order } from "@/lib/order";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Order List",
 };
 
 async function getSellerOrders(sellerId: string): Promise<Order[]> {
-  const response = await fetch(
+  const response = await serverApiFetch(
     `${getServerUri()}/order/seller/${encodeURIComponent(sellerId)}`,
     { cache: "no-store" },
   );

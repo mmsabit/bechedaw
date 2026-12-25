@@ -5,13 +5,14 @@ import { requireDashboardRole } from "@/lib/dashboard-auth";
 import type { Order } from "@/lib/order";
 import { getOrderErrorMessage, normalizeOrder } from "@/lib/order-server";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Order Monitoring",
 };
 
 async function getAllOrders(): Promise<Order[]> {
-  const response = await fetch(`${getServerUri()}/order`, {
+  const response = await serverApiFetch(`${getServerUri()}/order`, {
     cache: "no-store",
   });
 

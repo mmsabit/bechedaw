@@ -10,6 +10,7 @@ import {
   unwrapOrderEntity,
 } from "@/lib/order-server";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type UpdateOrderResult =
   | { ok: true; order: Order }
@@ -38,7 +39,7 @@ async function adjustListingStock(
   direction: "decrement" | "increment",
 ) {
   const listingUrl = `${getServerUri()}/listing/${encodeURIComponent(listingId)}`;
-  const response = await fetch(listingUrl, { cache: "no-store" });
+  const response = await serverApiFetch(listingUrl, { cache: "no-store" });
 
   if (!response.ok) {
     throw new Error(
@@ -69,7 +70,7 @@ async function adjustListingStock(
     direction === "decrement"
       ? currentStock - quantity
       : currentStock + quantity;
-  const patchResponse = await fetch(listingUrl, {
+  const patchResponse = await serverApiFetch(listingUrl, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ stock: nextStock }),
@@ -90,7 +91,7 @@ async function adjustListingStock(
 
 async function restoreListingStock(listingId: string, stock: number) {
   try {
-    await fetch(
+    await serverApiFetch(
       `${getServerUri()}/listing/${encodeURIComponent(listingId)}`,
       {
         method: "PATCH",
@@ -169,7 +170,7 @@ export async function updateOrderStatus(
       rollbackListing = { listingId: order.listingId, stock: previousStock };
     }
 
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/order/${encodeURIComponent(orderId)}`,
       {
         method: "PATCH",

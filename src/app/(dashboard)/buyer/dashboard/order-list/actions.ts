@@ -10,6 +10,7 @@ import {
   unwrapOrderEntity,
 } from "@/lib/order-server";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type CancelOrderResult =
   | { ok: true; order: Order }
@@ -43,7 +44,7 @@ export async function cancelBuyerOrder(
       };
     }
 
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/order/${encodeURIComponent(orderId)}`,
       {
         method: "PATCH",

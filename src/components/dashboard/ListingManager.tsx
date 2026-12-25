@@ -19,6 +19,7 @@ import {
 } from "react-icons/md";
 import { toast } from "react-toastify";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
+import { clientAuthHeaders } from "@/lib/client-token";
 import type { CategoryRecord } from "@/lib/category";
 import {
   DEFAULT_LISTING_STATUS,
@@ -282,9 +283,11 @@ export default function ListingManager({
     const uploadForm = new FormData();
     uploadForm.append("image", image);
 
+    const headers = await clientAuthHeaders();
     const response = await fetch("/api/upload", {
       method: "POST",
       body: uploadForm,
+      headers,
     });
     const result = (await response.json()) as {
       displayUrl?: string;

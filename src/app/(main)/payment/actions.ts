@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { auth } from "@/lib/auth";
 import { fetchOrderById, getOrderCustomerId } from "@/lib/order-server";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export type InitiateCardPaymentInput = {
   orderId: string;
@@ -118,7 +119,7 @@ export async function initiateCardPayment(
       },
     };
 
-    const response = await fetch(`${getServerUri()}/payment/init`, {
+    const response = await serverApiFetch(`${getServerUri()}/payment/init`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),

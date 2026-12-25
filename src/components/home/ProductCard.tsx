@@ -8,6 +8,7 @@ import {
   type ProductSeller,
 } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 import type { CategoryRecord } from "@/lib/category";
 
 type ProductCardProps = {
@@ -16,7 +17,7 @@ type ProductCardProps = {
 
 async function getCategoryName(categoryId: string): Promise<string | null> {
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/category/${encodeURIComponent(categoryId)}`,
       { cache: "no-store" },
     );

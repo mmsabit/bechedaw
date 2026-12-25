@@ -11,6 +11,7 @@ import {
   MdSmartToy,
 } from "react-icons/md";
 import { formatPrice, type ProductListing } from "@/lib/listing";
+import { clientAuthHeaders } from "@/lib/client-token";
 
 type ChatResponse = {
   conversationId: string;
@@ -56,9 +57,12 @@ export default function AIShoppingAssistant() {
     setSubmittedMessage(trimmedMessage);
 
     try {
+      const headers = await clientAuthHeaders({
+        "Content-Type": "application/json",
+      });
       const result = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({
           message: trimmedMessage,
           conversationId,

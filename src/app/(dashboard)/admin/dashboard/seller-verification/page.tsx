@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import SellerVerificationManager from "@/components/dashboard/SellerVerificationManager";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 import { getServerUri, type SellerRecord } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Seller Verification",
 };
 
 async function getSellers(): Promise<SellerRecord[]> {
-  const response = await fetch(`${getServerUri()}/seller`, {
+  const response = await serverApiFetch(`${getServerUri()}/seller`, {
     cache: "no-store",
   });
 

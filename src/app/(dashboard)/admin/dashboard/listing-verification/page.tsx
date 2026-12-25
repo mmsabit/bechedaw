@@ -4,6 +4,7 @@ import { requireDashboardRole } from "@/lib/dashboard-auth";
 import type { CategoryRecord } from "@/lib/category";
 import type { ProductListing } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Listing Verification",
@@ -15,8 +16,8 @@ async function getListingsAndCategories(): Promise<{
 }> {
   const baseUri = getServerUri();
   const [listingsResponse, categoriesResponse] = await Promise.all([
-    fetch(`${baseUri}/listing`, { cache: "no-store" }),
-    fetch(`${baseUri}/category`, { cache: "no-store" }),
+    serverApiFetch(`${baseUri}/listing`, { cache: "no-store" }),
+    serverApiFetch(`${baseUri}/category`, { cache: "no-store" }),
   ]);
 
   if (!listingsResponse.ok) {

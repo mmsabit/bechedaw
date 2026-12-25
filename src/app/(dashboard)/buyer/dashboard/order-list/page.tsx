@@ -23,6 +23,7 @@ import type {
   PaymentMethod,
 } from "@/lib/order";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "My Orders",
@@ -110,7 +111,7 @@ function formatOrderId(id?: string) {
 }
 
 async function getCustomerOrders(customerId: string): Promise<Order[]> {
-  const response = await fetch(
+  const response = await serverApiFetch(
     `${getServerUri()}/order/customer/${encodeURIComponent(customerId)}`,
     { cache: "no-store" },
   );

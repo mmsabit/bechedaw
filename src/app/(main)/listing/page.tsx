@@ -4,6 +4,7 @@ import ListingBrowser from "@/components/listing/ListingBrowser";
 import type { CategoryRecord } from "@/lib/category";
 import type { ProductListing } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export const metadata: Metadata = {
   title: "Browse Listings",
@@ -16,7 +17,7 @@ type ListingPageProps = {
 };
 
 async function getActiveListings(): Promise<ProductListing[]> {
-  const response = await fetch(`${getServerUri()}/listing/activesell`, {
+  const response = await serverApiFetch(`${getServerUri()}/listing/activesell`, {
     cache: "no-store",
   });
 
@@ -34,7 +35,7 @@ async function getActiveListings(): Promise<ProductListing[]> {
 
 async function getCategories(): Promise<CategoryRecord[]> {
   try {
-    const response = await fetch(`${getServerUri()}/category`, {
+    const response = await serverApiFetch(`${getServerUri()}/category`, {
       cache: "no-store",
     });
 

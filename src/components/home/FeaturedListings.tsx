@@ -3,10 +3,11 @@ import { MdArrowForward } from "react-icons/md";
 import ProductCard from "@/components/home/ProductCard";
 import type { ProductListing } from "@/lib/listing";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 async function getActiveListings(): Promise<ProductListing[]> {
   try {
-    const response = await fetch(`${getServerUri()}/listing/activesell`, {
+    const response = await serverApiFetch(`${getServerUri()}/listing/activesell`, {
       cache: "no-store",
     });
 

@@ -1,5 +1,6 @@
 import type { Order, OrderStatus } from "@/lib/order";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 export function unwrapOrderEntity(
   body: unknown,
@@ -100,7 +101,7 @@ export function normalizeOrder(
 }
 
 export async function fetchOrderById(orderId: string): Promise<Order> {
-  const response = await fetch(
+  const response = await serverApiFetch(
     `${getServerUri()}/order/${encodeURIComponent(orderId)}`,
     { cache: "no-store" },
   );

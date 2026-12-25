@@ -19,6 +19,7 @@ import {
   type PaymentOutcome,
 } from "@/lib/payment";
 import { getServerUri } from "@/lib/seller";
+import { clientAuthHeaders } from "@/lib/client-token";
 
 type PaymentResultPageProps = {
   outcome: PaymentOutcome;
@@ -140,9 +141,10 @@ export default async function PaymentResultPage({
     error = "No transaction reference was provided in the payment response.";
   } else {
     try {
+      const headers = await clientAuthHeaders();
       const response = await fetch(
         `${getServerUri()}/payment/transaction/${encodeURIComponent(transactionId)}`,
-        { cache: "no-store" },
+        { cache: "no-store", headers },
       );
 
       if (!response.ok) {

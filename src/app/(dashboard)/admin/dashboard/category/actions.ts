@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireDashboardRole } from "@/lib/dashboard-auth";
 import type { CategoryRecord } from "@/lib/category";
 import { getServerUri } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type CategoryResult =
   | { ok: true; category: CategoryRecord }
@@ -40,7 +41,7 @@ export async function createCategory(
   }
 
   try {
-    const response = await fetch(`${getServerUri()}/category`, {
+    const response = await serverApiFetch(`${getServerUri()}/category`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category_name }),
@@ -89,7 +90,7 @@ export async function updateCategory(
   }
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/category/${encodeURIComponent(categoryId)}`,
       {
         method: "PATCH",
@@ -134,7 +135,7 @@ export async function deleteCategory(
   }
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/category/${encodeURIComponent(categoryId)}`,
       {
         method: "DELETE",

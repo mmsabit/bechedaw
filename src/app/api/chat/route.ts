@@ -1,11 +1,15 @@
 import { getServerUri } from "@/lib/seller";
+import { serverAuthHeaders } from "@/lib/token";
 
 export async function POST(request: Request) {
   try {
     const body = await request.json();
+    const headers = await serverAuthHeaders({
+      "Content-Type": "application/json",
+    });
     const response = await fetch(`${getServerUri()}/chat/ai`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify(body),
       cache: "no-store",
     });

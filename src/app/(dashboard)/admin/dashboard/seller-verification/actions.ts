@@ -7,6 +7,7 @@ import {
   type SellerApprovalStatus,
   type SellerRecord,
 } from "@/lib/seller";
+import { serverApiFetch } from "@/lib/token";
 
 type UpdateSellerResult =
   | { ok: true; seller: SellerRecord }
@@ -26,7 +27,7 @@ export async function updateSellerApproval(
   }
 
   try {
-    const response = await fetch(
+    const response = await serverApiFetch(
       `${getServerUri()}/seller/${encodeURIComponent(sellerId)}`,
       {
         method: "PATCH",
