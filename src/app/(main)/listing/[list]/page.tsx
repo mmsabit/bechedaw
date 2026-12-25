@@ -81,6 +81,12 @@ export async function generateMetadata({
 export default async function ListingDetailPage({ params }: ListingPageProps) {
   const { list } = await params;
   const listingId = decodeURIComponent(list);
+  const session = await auth.api.getSession({ headers: await headers() });
+  const role = session?.user.role;
+  const backHref =
+    role === "seller" || role === "admin"
+      ? "/seller/dashboard/listing"
+      : "/listing";
   const result = await getListing(listingId);
 
   if (!result.ok) {
@@ -96,7 +102,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
           <p className="font-body text-body-md">{result.message}</p>
         </div>
         <Link
-          href="/seller/dashboard/listing"
+          href={backHref}
           className="inline-flex w-fit items-center gap-1.5 font-label text-label-lg text-light-primary transition-colors duration-state-change hover:text-light-secondary"
         >
           <MdArrowBack className="text-[17px]" aria-hidden="true" />
@@ -107,8 +113,6 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
   }
 
   const listing: ProductListing = result.listing;
-  const session = await auth.api.getSession({ headers: await headers() });
-  const role = session?.user.role;
   const categoryName =
     (await fetchCategoryName(listing.category)) ?? listing.category;
   const seller =
@@ -128,7 +132,7 @@ export default async function ListingDetailPage({ params }: ListingPageProps) {
     <div className="mx-auto flex w-full max-w-295 flex-col gap-6 px-4 py-10 sm:px-6 lg:py-14">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/seller/dashboard/listing"
+          href={backHref}
           className="inline-flex items-center gap-1.5 font-label text-label-lg text-light-primary transition-colors duration-state-change hover:text-light-secondary"
         >
           <MdArrowBack className="text-[17px]" aria-hidden="true" />

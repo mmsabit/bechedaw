@@ -5,10 +5,15 @@ import { authClient } from "./auth-client";
 type AuthHeaders = Record<string, string>;
 
 export const serverToken = async () => {
-    const jwttoken = await auth.api.getToken({
-        headers: await headers(),
-    })
-    return jwttoken?.token
+    try {
+        const jwttoken = await auth.api.getToken({
+            headers: await headers(),
+        });
+        return jwttoken?.token;
+    } catch {
+        // Anonymous visitors have no session to mint a JWT from.
+        return undefined;
+    }
 };
 
 export const clientToken = async () => {

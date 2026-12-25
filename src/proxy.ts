@@ -9,6 +9,10 @@ const PAYMENT_RESULT_PATHS = new Set([
 
 const PUBLIC_PATHS = new Set(["/", "/listing", "/login", "/signup"]);
 
+function isPublicPath(pathname: string) {
+  return PUBLIC_PATHS.has(pathname) || /^\/listing\/[^/]+$/.test(pathname);
+}
+
 async function readGatewayParams(request: NextRequest) {
   const contentType = request.headers.get("content-type") ?? "";
 
@@ -56,7 +60,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(redirectUrl, 303);
   }
 
-  if (PUBLIC_PATHS.has(normalizedPathname)) {
+  if (isPublicPath(normalizedPathname)) {
     return NextResponse.next();
   }
 
