@@ -5,6 +5,7 @@ import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   MdAutoAwesome,
+  MdChat,
   MdClose,
   MdSend,
   MdSmartToy,
@@ -257,7 +258,7 @@ export default function AIShoppingAssistant() {
         {isOpen ? (
           <MdClose className="text-[26px]" aria-hidden="true" />
         ) : (
-          <MdSmartToy className="text-[28px]" aria-hidden="true" />
+          <MdChat className="text-[26px]" aria-hidden="true" />
         )}
       </button>
     </div>

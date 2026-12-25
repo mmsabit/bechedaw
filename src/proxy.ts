@@ -1,10 +1,13 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getSessionCookie } from "better-auth/cookies";
 
 const PAYMENT_RESULT_PATHS = new Set([
   "/payment/success",
   "/payment/fail",
   "/payment/cancel",
 ]);
+
+const PUBLIC_PATHS = new Set(["/", "/listing", "/login", "/signup"]);
 
 async function readGatewayParams(request: NextRequest) {
   const contentType = request.headers.get("content-type") ?? "";
@@ -41,24 +44,34 @@ async function readGatewayParams(request: NextRequest) {
 }
 
 export async function proxy(request: NextRequest) {
-  if (request.method !== "POST") {
-    return NextResponse.next();
-  }
-
   const pathname = request.nextUrl.pathname.replace(/\/+$/, "");
+  const normalizedPathname = pathname || "/";
 
-  if (!PAYMENT_RESULT_PATHS.has(pathname)) {
+  if (request.method === "POST" && PAYMENT_RESULT_PATHS.has(normalizedPathname)) {
+    const params = await readGatewayParams(request);
+    const redirectUrl = request.nextUrl.clone();
+    redirectUrl.pathname = normalizedPathname;
+    redirectUrl.search = params.toString();
+
+    return NextResponse.redirect(redirectUrl, 303);
+  }
+
+  if (PUBLIC_PATHS.has(normalizedPathname)) {
     return NextResponse.next();
   }
 
-  const params = await readGatewayParams(request);
-  const redirectUrl = request.nextUrl.clone();
-  redirectUrl.pathname = pathname;
-  redirectUrl.search = params.toString();
+  const sessionCookie = getSessionCookie(request.headers);
 
-  return NextResponse.redirect(redirectUrl, 303);
+  if (!sessionCookie) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.search = "";
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/payment/success", "/payment/fail", "/payment/cancel"],
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
 };
